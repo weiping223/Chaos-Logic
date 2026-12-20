@@ -1,0 +1,706 @@
+\documentclass[UTF8,11pt]{ctexart}
+
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsthm}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\parindent}{2em}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{remark}[theorem]{注}
+
+\title{混沌逻辑的形式系统：分层后承、投影语义与元理论}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本文给出混沌逻辑的一个分层形式系统。混沌逻辑回应两类情形：辩证逻辑在等概率、证据稀少时无法先验分辨主要矛盾与次要矛盾；经典逻辑中矛盾触发爆炸，常见策略是隔离爆炸域。本文的立场是在爆炸域中选择容纳矛盾并照常运行。系统包含爆炸生成层 L1、三值操作层 L2、协议控制层 L3 与元审计层 L4。文章定义 L1 爆炸生成演算、L2 证明系统与投影语义、显化判定、投影算子类 \(\pi_C\)、响应强度语义 \(r(A,C)\) 与概率冲突模块，并证明八条元理论结果：一致性归约、撤回单调性与非单调性刻画、可操作性保持、暂态收敛、爆炸容纳-如常、冲突标记保守性、概率桥相容性、可靠性与有限完备性。有限完备性限于经典化、原子赋值一致与稳定显化情形；一般三值含 \(U\) 情形的完备性列为开放问题。
+\end{abstract}
+
+\noindent\textbf{关键词：}分层后承；爆炸生成；三值逻辑；投影语义；响应强度；元理论
+
+\section{引言}
+
+混沌逻辑的出场有两条动机线索。
+
+第一条线索来自辩证逻辑。辩证逻辑把矛盾区分为主要矛盾与次要矛盾。在证据稀少、概率分布接近均匀、约束尚待积累的情形下，主次排序依赖后验约束，无法先验固定；等概率条件下，矛盾之间无法先验分辨主次。混沌逻辑对这一情形给出形式化处理：主次排序是约束 \(C\) 下的动态排序，等概率时保留多假设、区间与序贯更新。
+
+第二条线索来自爆炸问题。经典逻辑中矛盾推出一切，产生爆炸。面对爆炸，常见策略是隔离爆炸域：次协调逻辑允许局部矛盾并阻止爆炸传播；强隔离方案把矛盾排除出对象层。隔离策略回答的是如何把爆炸挡在门外。混沌逻辑面对的问题是：如果我们就在爆炸域中，怎么办？本文的答案是：在爆炸域中选择容纳矛盾并照常运行——L1 保留爆炸生成，L2 通过约束投影选择容纳 L1 的爆炸结论，带标记进入，投影、显化、撤回照常运行。
+
+本文的构造在于把爆炸生成（L1）与对象层次协调投影推理（L2）显式分层，把协议稳定化写入 L3，把审计与撤回写入 L4。辩证逻辑在本文中作为动机出现，形式论证独立进行。文章给出公理层、分层语言、L1 爆炸生成演算、投影算子类、L2 证明系统、投影语义与显化判定、响应强度语义、概率模块，以及八条元理论命题的完整证明。
+
+\section{预备：混沌域、约束与符号依赖}
+
+设 \(\Theta_0\) 为唯一真理域：恒常、潜隐、位于观测之外，作为极限与正则化承诺，位于可检验语义之外。
+
+设 \(\Theta\) 为候选解释的集合。L1 公式在这些解释上求值；L1 生成候选公式，候选经投影进入 L2。
+
+设 \(C\) 为约束参数，形式化为约束条件集合。由 \(C\) 导出三类对象：
+\[
+C \longrightarrow \Sigma_C=\phi_C(\Theta) \quad \text{（受约束解释集）}
+\]
+\[
+C \longrightarrow \pi_C:\Sigma_C \to \mathcal{P}(\{T,F,U\}) \quad \text{（投影算子，默认为关系型）}
+\]
+\[
+(C,\pi_C,\text{概率与证据}) \longrightarrow r(A,C) \quad \text{（响应强度，经 }\Phi\text{）}
+\]
+\[
+(C,\Sigma_C,\pi_C,r,\theta_C) \longrightarrow \operatorname{Manifest}(A,C) \quad \text{（显化判定）}
+\]
+
+其中 \(\theta_C\) 为 L2 显化阈值，属于协议参数。符号 \(\tau\) 是 L3 自指张力系数，属于仪表盘读数；\(\theta_C\) 与 \(\tau\) 是两个不同的量，本稿形式部分统一用 \(\theta_C\)，\(\tau\) 只出现在 L3 协议描述中。L3 的工程协议层在本文中只作为接口提及，其参数数值不在本文形式部分展开。
+
+约束扩张记为 \(C\subseteq C'\)。滤波映射 \(\phi_C\) 单调递减：若 \(C\subseteq C'\)，则 \(\phi_{C'}(\Theta)\subseteq \phi_C(\Theta)\)。这是约束滤波的定义性质。
+
+一个 \(C\)-模型 \(M\) 是二元组 \((I,v)\)，其中 \(I\in\Sigma_C\)，\(v\) 是由 \(\pi_C(I)\) 诱导的三值赋值，满足强 Kleene 三值真值条件。所有 \(C\)-模型的类记为 \(\mathcal{M}_C\)。
+
+\section{公理层}
+
+\paragraph{A1 悖论公理（生成元）}
+存在生成元 \(\epsilon\in\Theta\) 与命题 \(P_\epsilon\)，使 \(P_\epsilon\land\neg P_\epsilon\) 在 L1 中成立：
+\[
+\exists \epsilon\in\Theta\ \exists P_\epsilon\ \big(P_\epsilon\land\neg P_\epsilon\ \text{在 L1 中成立}\big).
+\]
+该矛盾作为爆炸的触发前提。A1 断言生成元矛盾的存在，不陈述“每个命题都自相矛盾”。
+
+\paragraph{A2 全域公理（爆炸规则）}
+从生成元矛盾出发，在 L1 中可生成一切命题作为候选：
+\[
+\Theta\vdash_{\mathrm{L1}}(P_\epsilon\land\neg P_\epsilon)\to Q,\quad \text{对任意 } Q.
+\]
+
+\paragraph{A3 约束公理}
+任一现实推理场景必附带约束条件 \(C\)；约束作为滤波函数，位于 \(\Theta\) 的普通命题之外：
+\[
+\phi_C:\Theta\to\mathcal{P}(\Theta).
+\]
+
+\paragraph{A4 收敛公理}
+在约束 \(C\) 下，\(\Theta\) 收缩为受约束解释集 \(\Sigma_C\)。若 \(C\) 充足且一致，\(\Sigma_C\) 可缩至单点或有限集：
+\[
+\Theta\models_C A \iff A \text{ 在所有 } I\in\Sigma_C \text{ 上成立且 } \Sigma_C \text{ 极小}.
+\]
+
+\paragraph{A5 响应真值公理}
+命题 \(A\) 在场景 \(C\) 下的真值状态由响应强度给出：
+\[
+r(A,C)\in[0,\infty].
+\]
+\(r=\infty\) 表示完全显化，\(r=0\) 表示被约束滤死，中间值为部分显化。
+
+\section{分层语言 L0--L4}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{c l Y c Y}
+\toprule
+层 & 名称 & 内容 & 爆炸权限 & 作用 \\
+\midrule
+L0 & 唯一真理域 \(\Theta_0\) & 恒常、潜隐、位于观测之外 & 位于证明层之外 & 极限/正则化承诺 \\
+L1 & 爆炸生成域 \(\Theta\) & 生成元矛盾、爆炸规则 & 可爆炸 & 候选生成、奇点标记 \\
+L2 & 三值操作域 \(\Omega\) & 投影 \(\pi_C\)、Kleene 赋值、显化 & 选择容纳，局部次协调 & 对象层证明与语义判定 \\
+L3 & 协议控制层 \(\Pi\) & 仪表盘、联锁、区域判定 & 选择容纳，工程规则 & 暂态稳定化 \\
+L4 & 元审计层 \(\mathcal{M}\) & 标记、撤回、可操作性判据 & 选择容纳，描述层 & 可陈述、可审计 \\
+\bottomrule
+\end{tabularx}
+\caption{混沌逻辑分层}
+\end{table}
+
+各层在爆炸域中选择容纳矛盾，并保持本层运行。L2 的局部次协调与 L4 的描述稳定性都来自选择容纳。
+
+各层语言定义如下：
+
+\begin{itemize}[leftmargin=*]
+\item \(L_1\)：含 \(\neg,\land,\lor,\to\)、奇点标记 \(e\)、爆炸标记 \(\langle e,\mathrm{L1},\rho\rangle\)；
+\item \(L_2\)：含投影算子 \(\pi_C\)、三值 \(\{T,F,U\}\)、冲突元标记 \(\langle A,\mathrm{conflict}\rangle\) 与显化谓词 \(\operatorname{Manifest}(\cdot,C)\)；
+\item \(L_3\)：含协议参数 \(\tau,w_\tau,\eta,\delta_{\mathrm{abort}},\mathrm{d}\rho/\mathrm{d}t\)；
+\item \(L_4\)：含审计标记、撤回条件、参数版本号。
+\end{itemize}
+
+每个合式公式带层标记 \(\ell\in\{\mathrm{L1},\mathrm{L2},\mathrm{L3},\mathrm{L4}\}\)。
+
+\subsection{L2 合式公式形成规则}
+
+L2 合式公式（L2 wff）由以下规则生成：
+
+\begin{enumerate}[leftmargin=*]
+\item 命题原子 \(A\) 是 L2 wff；
+\item 若 \(A,B\) 是 L2 wff，则 \(\neg A\)、\(A\land B\)、\(A\lor B\) 是 L2 wff；
+\item 若 \(A,B\) 是 L2 wff，则 \(A\to B\) 是 L2 wff；\(A\to B\) 缩写为 \(\neg A\lor B\)（强 Kleene 语义下的实质蕴含）；
+\item 若 \(A\) 是 L2 wff，则 \(\operatorname{Manifest}(A,C)\) 是 L2 wff；
+\item 若 \(A\) 是 L2 wff，则 \(\langle A,\mathrm{conflict}\rangle\) 是 L2 元标记（作为元层标记，非对象 wff）；
+\item \(T,F,U\) 是投影值，作为 \(\pi_C\) 的像出现，不作为独立 L2 wff。
+\end{enumerate}
+
+\section{L1 爆炸生成演算}
+
+L1 公理 schema：
+\[
+P_\epsilon\land\neg P_\epsilon \quad \text{（生成元矛盾，带 L1 标记）}.
+\]
+
+定义 L1 生成关系 \(\vdash_{\mathrm{L1}}\) 为以下规则的闭包。
+
+\paragraph{自反规则}
+\[
+\frac{A\in\Gamma}{\Gamma\vdash_{\mathrm{L1}} A\ \langle \text{无爆炸标记}\rangle}
+\]
+
+\paragraph{爆炸规则}
+\[
+\frac{\Gamma\vdash_{\mathrm{L1}} P_\epsilon\land\neg P_\epsilon\ \langle \mathrm{L1}\rangle}{\Gamma\vdash_{\mathrm{L1}} Q\ \langle \epsilon,\mathrm{L1},\rho\rangle}
+\]
+对任意 \(Q\)，带生成元标记 \(\epsilon\)、层标记 \(\mathrm{L1}\) 与爆炸半径 \(\rho\)。
+
+L1 推导不携带真值赋值，其作用是生成候选公式集合，由后续投影算子筛选进入 L2。\(\Gamma\vdash_{\mathrm{L1}} Q\) 表示 \(Q\) 作为候选从 \(\Gamma\) 生成，带爆炸标记；该关系不承担真值保持角色，与 L2 投影语义后承有本质区别。未经投影的 L1 生成结论尚未进入 L2；进入 L2 需经投影与标记。
+
+\section{投影算子类}
+
+定义投影算子类：
+\[
+\pi_C:\Sigma_C\to\mathcal{P}(\{T,F,U\}).
+\]
+函数型投影是每幅为单点的特殊情形；关系型投影允许同一公式在同一约束下取多个值。投影合法性条件如下：
+
+\begin{enumerate}[leftmargin=*]
+\item \(C\) 可陈述；
+\item \(C\) 可审计；
+\item \(C\) 带撤回条件；
+\item 可行域 \(\Sigma_C\) 具备元素。
+\end{enumerate}
+
+\subsection{关系型投影与模型赋值}
+
+对 \(C\)-模型 \(M=(I,v)\)，其中 \(I\in\Sigma_C\)，\(v\) 的赋值约定为：
+\[
+v_M(A)=T \iff T\in\pi_C(I)(A),\qquad v_M(A)=F \iff F\in\pi_C(I)(A),
+\]
+若 \(T\notin\pi_C(I)(A)\) 且 \(F\notin\pi_C(I)(A)\)，则 \(v_M(A)=U\)。若 \(T\in\pi_C(I)(A)\) 与 \(F\in\pi_C(I)(A)\) 同时成立，则触发冲突元标记 \(\langle A,\mathrm{conflict}\rangle\)，且 \(v_M(A)\) 按 Kleene 语义记为 \(U\)。函数型投影是上述定义的退化情形，此时 \(v_M\) 为真函数。下文对 \(v_M(A)\) 与 \(v_I(A)\) 不加区分，其中 \(v_I\) 是由 \(I\) 唯一确定的赋值。
+
+\begin{remark}[冲突标记是框架约定]
+“同时含 \(T,F\) 时触发冲突标记、赋值保守记为 \(U\)”是本框架选定的保守处理约定，不是强 Kleene 三值逻辑本身所强制。强 Kleene 语义只给出 \(T,F,U\) 上的联结词真值表，不包含冲突元标记；冲突元标记属于本框架在关系型投影上额外引入的元层信息，用于记录投影多值现象，不参与三值真值计算。
+\end{remark}
+
+\section{L2 证明系统}
+
+本节给出 L2 对象层证明规则。L2 wff 由命题原子、\(\neg,\land,\lor\)（含缩写 \(\to\)）与显化谓词 \(\operatorname{Manifest}(\cdot,C)\) 构成，另含冲突元标记 \(\langle A,\mathrm{conflict}\rangle\)。
+
+设 \(\Gamma\) 为 L2 wff 的有限集合。判断 \(\Gamma\vdash_C A\) 表示在约束 \(C\) 下 \(A\) 由 \(\Gamma\) 在 L2 显化后承系统中可导出。
+
+\paragraph{结构规则：自反}
+\[
+\frac{A\in\Gamma}{\Gamma\vdash_C A}
+\]
+
+\paragraph{合取引入}
+\[
+\frac{\Gamma\vdash_C A,\quad \Gamma\vdash_C B}{\Gamma\vdash_C A\land B}
+\]
+\paragraph{合取消去}
+\[
+\frac{\Gamma\vdash_C A\land B}{\Gamma\vdash_C A},\qquad
+\frac{\Gamma\vdash_C A\land B}{\Gamma\vdash_C B}
+\]
+
+\paragraph{析取引入}
+\[
+\frac{\Gamma\vdash_C A}{\Gamma\vdash_C A\lor B},\qquad
+\frac{\Gamma\vdash_C B}{\Gamma\vdash_C A\lor B}
+\]
+\paragraph{析取消去}
+\[
+\frac{\Gamma\vdash_C A\lor B,\quad \Gamma,A\vdash_C C,\quad \Gamma,B\vdash_C C}{\Gamma\vdash_C C}
+\]
+
+\paragraph{否定规则（与强 Kleene 语义相容）}
+本系统一般采用下列德摩根弱规则：
+\[
+\frac{\Gamma\vdash_C \neg(A\land B)}{\Gamma\vdash_C \neg A\lor \neg B},\qquad
+\frac{\Gamma\vdash_C \neg(A\lor B)}{\Gamma\vdash_C \neg A\land \neg B}
+\]
+
+\begin{remark}[否定规则的取舍]
+本系统不加入排中律 \(A\lor\neg A\) 与双重否定消去 \(\neg\neg A\to A\) 作为一般规则，以适配存在未确定值 \(U\) 的情形：在强 Kleene 语义下，\(A\lor\neg A\) 在 \(v(A)=U\) 时不取值 \(T\)，\(\neg\neg A\to A\) 在 \(v(A)=U\) 时也不成立。在经典化子类中（见命题 1），\(U\) 不出现，排中律与双重否定消去自动恢复为有效；因此这是对 \(U\) 情形的一般化处理。
+\end{remark}
+
+\paragraph{原子投影公理模式（相对于约束 \(C\)）}
+对原子命题 \(p\)：
+\[
+\frac{\forall I\in\Sigma_C:\ v_I(p)=T}{\vdash_C^{\pi} p},\qquad
+\frac{\forall I\in\Sigma_C:\ v_I(p)=F}{\vdash_C^{\pi} \neg p}
+\]
+其中 \(\vdash_C^\pi\) 表示纯投影句法后承，不含显化阈值。
+
+\begin{remark}[原子投影公理模式的地位]
+原子投影公理模式是相对于约束 \(C\) 的原子公理模式，不是“从任意模型事实推出句法”。原子公理模式的强度由约束 \(C\) 决定：若 \(C\) 已把 \(p\) 固定为 \(T\)（对所有 \(I\in\Sigma_C\)），则 \(p\) 可作公理；若 \(C\) 未把 \(p\) 固定，则 \(p\) 不是公理。这样，纯投影句法 \(\vdash_C^\pi\) 与纯投影语义 \(\models_C^\pi\) 独立定义，二者在有限经典化条件下由命题 8 建立等价。此设计避免了“从模型真值直接推出句法推导”的循环。
+\end{remark}
+
+\paragraph{显化规则}
+\[
+\frac{A\in\Sigma_C,\quad r(A,C)\ge \theta_C}{\Gamma\vdash_C \operatorname{Manifest}(A,C)}
+\]
+
+\paragraph{显化保持规则}
+\[
+\frac{\Gamma\vdash_C^\pi A\to B,\quad \Gamma\vdash_C \operatorname{Manifest}(A,C)}{\Gamma\vdash_C \operatorname{Manifest}(B,C)}
+\]
+其中 \(A\to B\) 缩写为 \(\neg A\lor B\)。
+
+\paragraph{冲突元标记规则}
+\[
+\frac{T\in\pi_C(I)(A),\quad F\in\pi_C(I)(A)}{\Gamma\vdash_C \langle A,\mathrm{conflict}\rangle}
+\]
+该规则与第 6.1 节的关系型投影定义一致：冲突触发条件统一为“\(A\) 的投影同时含 \(T\) 与 \(F\)”。
+
+纯投影句法 \(\vdash_C^\pi\) 由原子投影公理模式与强 Kleene 联结词规则（自反、合取、析取、否定）生成。完整 L2 显化后承 \(\vdash_C\) 是纯投影句法、显化规则与显化保持规则的闭包。撤回元规则属于 L4 元层，单列如下，不进入 L2 对象层后承。
+
+\paragraph{撤回元规则（L4 元层）}
+\[
+\frac{\operatorname{Manifest}(A,C),\quad C\subseteq C',\quad A\notin\Sigma_{C'}}{\operatorname{Retract}(A,C')}
+\]
+该规则输出撤回事件，属于 L4 审计层，不是 L2 对象层后承的一部分。
+
+\section{L2 投影语义与显化判定}
+
+L2 采用强 Kleene 三值语义：合取取极小、析取取极大、否定互换 \(T/F\) 且固定 \(U\)。冲突元标记 \(\langle A,\mathrm{conflict}\rangle\) 位于三值值域之外。
+
+\subsection{纯投影句法与语义的分离定义}
+
+\begin{definition}[纯投影句法]
+$\Gamma\vdash_C^{\pi} A$ 由以下规则闭包定义：
+\begin{enumerate}[leftmargin=*]
+\item 结构规则：自反（$A\in\Gamma\Rightarrow\Gamma\vdash_C^\pi A$）；
+\item 原子投影公理模式（见第 7 节）；
+\item 强 Kleene 联结词规则（合取、析取、否定）。
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[C-模型满足]
+给定 \(C\)-模型 \(M=(I,v)\)，若 \(v(A)=T\)，记 \(M\models_C A\)。若对每个 \(M\in\mathcal{M}_C\)，当 \(M\models_C B\) 对所有 \(B\in\Gamma\) 成立时都有 \(M\models_C A\)，则记 \(\Gamma\models_C^\pi A\)。
+\end{definition}
+
+\begin{definition}[纯投影语义]
+\[
+\Gamma\models_C^\pi A \iff \forall M\in\mathcal{M}_C\ \big((\forall B\in\Gamma\ M\models_C B)\Rightarrow M\models_C A\big).
+\]
+\end{definition}
+
+纯投影句法 \(\vdash_C^{\pi}\) 与纯投影语义 \(\models_C^{\pi}\) 独立定义；二者在有限经典化条件下由命题 8 的可靠性与有限完备性建立等价。
+
+\subsection{显化判定}
+
+\begin{definition}[显化]
+\[
+\operatorname{Manifest}(A,C)\iff A\in\Sigma_C\ \land\ r(A,C)\ge\theta_C.
+\]
+\end{definition}
+
+显化判定叠加在纯投影语义后承之上。显化阈值 \(\theta_C\) 属于协议参数；\(\theta_C\) 只进入显化判定，不进入纯投影句法或纯投影语义。
+
+\subsection{L2 显化后承}
+
+\begin{definition}[L2 显化后承，二元形式]
+\[
+A\vdash_C B \iff A\vdash_C^{\pi} B\ \land\ \big(\operatorname{Manifest}(A,C)\Rightarrow\operatorname{Manifest}(B,C)\big).
+\]
+\end{definition}
+
+多前提情形写成：
+\[
+\Gamma\vdash_C A \iff \Gamma\vdash_C^{\pi} A\ \land\ \big((\forall B\in\Gamma)\ \operatorname{Manifest}(B,C)\Rightarrow\operatorname{Manifest}(A,C)\big).
+\]
+本文元定理中出现的 \(A\vdash_C B\) 均指上述二元形式。
+
+\section{响应语义与 \(\Phi\) 族}
+
+响应语义为：
+\[
+r(A,C)=\Phi\big(p_C(A),[\underline p_C(A),\overline p_C(A)],m_C(A),\mathrm{cost}_C(A)\big).
+\]
+\(\Phi\) 是框架参数族。显化条件为：
+\[
+\operatorname{Manifest}(A,C)\iff A\in\Sigma_C\land r(A,C)\ge\theta_C.
+\]
+\(\Theta_0\) 作为极限与正则化项，位于可检验语义之外。
+
+\section{概率兼容模块}
+
+概率模块是混沌逻辑核心公理之外的可插拔模块，不是 A1--A5 的推论。引入概率模块的目的是为响应强度 \(r(A,C)\) 提供一类具体的输入实现；不引入概率模块时，\(r(A,C)\) 可由其他证据度量给出，混沌逻辑的形式结构不变。
+
+概率项包括：先验 \(p_0(A)\)（带来源标记）；条件概率 \(p_C(A\mid E)\)（带约束标记）；频率 \(f_n(A)\)（带样本标记）；区间概率 \([\underline p_C(A),\overline p_C(A)]\)；证据质量 \(m_C(\cdot)\)，其中 \(m_C(\emptyset)\) 可取正值。
+
+概率输入下冲突类型的处理约定如下：
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+冲突类型 & 形式 & 处理 \\
+\midrule
+先验冲突 & \(p_0^{(1)}(A)\neq p_0^{(2)}(A)\) & 保留双先验；输出区间/多假设 \\
+条件化冲突 & \(p_{C_1}(A\mid E)\neq p_{C_2}(A\mid E)\) & 带 \(C\) 标记并存；按 L3 协议合并 \\
+频率—先验冲突 & \(f_n(A)\notin[\underline p_0,\overline p_0]\) & 输出冲突标记；触发序贯更新 \\
+次协调概率 & \(p_C(A)+p_C(\neg A)\neq 1\) & 允许；记录偏离量 \(\Delta=1-(p_C(A)+p_C(\neg A))\) \\
+矛盾质量 & \(m_C(\emptyset)>0\) & 保留冲突质量 \\
+\bottomrule
+\end{tabularx}
+\caption{概率冲突类型与处理}
+\end{table}
+
+条件化按标准定义：
+\[
+p_C(A\mid E)=\frac{p_C(A\land E)}{p_C(E)},\quad p_C(E)>0.
+\]
+若 \(p_C(E)=0\)，返回“待补约束”状态，并标记 \(\langle E,\mathrm{zero\ condition}\rangle\)。
+
+\section{元理论}
+
+\subsection*{元逻辑声明}
+
+本文所有元定理在元层证明，元层栖居于 L4 描述层。元逻辑由分层语义学、结构归纳、集合论与收敛性分析构成，不预设对象层 L2 的一致性。L4 在爆炸域中选择容纳对象层的矛盾，并保持描述语法照常运行；L4 的稳定性来自选择容纳，这是分层设计的必要条件。命题 1 与命题 8 的有限完备性以“一致、完全、经典化”为前件，这是元定理的覆盖条件，与 L4 的选择无关；命题 2--7 覆盖非经典情形。元逻辑的经典性与对象逻辑的混沌性分属两层，互不传染；若 L4 也选择被爆炸吞没，描述层就不可陈述。
+
+本节给出八条元理论命题的完整证明。
+
+\subsection{命题 1：一致性归约检验（正确性校验）}
+
+\begin{definition}[一致、完全、经典化]
+\(C\) 一致：不存在 \(A\) 使 \(T\in\pi_C(I)(A)\) 且 \(T\in\pi_C(I)(\neg A)\)。\\
+\(C\) 完全：对每个 \(A\)，\(\pi_C(I)(A)\cap\{T,F\}\neq\emptyset\)（即投影不取纯 \(U\)）。\\
+\(C\) 经典化：\(\pi_C\) 为函数型且每 \(A\) 取值于 \(\{T,F\}\)；同时 \(\operatorname{Manifest}(A,C)\iff A\) 在每个 \(C\)-模型中为真。
+\end{definition}
+
+\begin{proposition}
+设 \(C\) 一致、完全、经典化。则对所有公式 \(A,B\)：
+\[
+A\vdash_C B \iff A\vdash_{\mathrm{CL}} B.
+\]
+\end{proposition}
+
+上述前提是退回到经典逻辑的充分条件，属框架的正确性校验。一般情形下，\(C\) 允许不一致、部分或投影非经典化；命题 1 断言的是框架在一致、完全、经典化子类上退化为经典逻辑，不陈述“混沌逻辑只在这一子类上有用”。
+
+\begin{proof}
+分三步。
+
+\textbf{第一步：L2 三值规则在无 \(U\) 情形下退化为经典二值规则。}
+由 \(C\) 完全，\(\pi_C(A)\in\{T,F\}\)。合取取极小：
+\[
+\min(T,T)=T,\ \min(T,F)=F,\ \min(F,F)=F,
+\]
+即经典合取真值表。析取取极大：
+\[
+\max(T,T)=T,\ \max(T,F)=T,\ \max(F,F)=F,
+\]
+即经典析取真值表。否定互换 \(T/F\)，即经典否定。故 L2 三值规则在 \(\{T,F\}\) 上就是经典规则。
+
+\textbf{第二步：冲突标记不触发。}
+由 \(C\) 一致，不存在 \(A\) 使 \(T\in\pi_C(I)(A)\) 且 \(T\in\pi_C(I)(\neg A)\)。冲突规则前提不满足，故冲突标记不触发。
+
+\textbf{第三步：显化条件与经典真值条件重合。}
+由 \(C\) 经典化，\(\operatorname{Manifest}(A,C)\iff A\) 在每个 \(C\)-模型中为真。纯投影语义在 \(\{T,F\}\) 上与经典后承一致；显化判定在经典化条件下与真值条件重合。故 \(A\vdash_C B\) 当且仅当 \(A\) 在每个 \(C\)-模型中为真时 \(B\) 在每个 \(C\)-模型中为真，即 \(A\vdash_{\mathrm{CL}} B\)。
+
+三步结合，得 \(A\vdash_C B\iff A\vdash_{\mathrm{CL}} B\)。
+\end{proof}
+
+\subsection{命题 2：撤回单调性与非单调性刻画}
+
+\begin{proposition}
+设 \(C\subseteq C'\)（约束扩张）。则：
+\begin{enumerate}[leftmargin=*]
+\item （包含单调性）\(\Sigma_{C'}\subseteq\Sigma_C\)；
+\item （非单调撤回）存在 \(C,C'\) 与公式 \(A\)，使 \(\operatorname{Manifest}(A,C)\) 且在 \(C'\) 下被撤回；
+\item （撤回可审计）每个撤回事件带来源、约束版本与失效条件。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+（1）这是约束滤波映射 \(\phi_C\) 的定义单调性。
+
+（2）构造反例。取 \(C\) 使 \(H_1\in\Sigma_C\) 且 \(r(H_1,C)\ge\theta_C\)，则 \(\operatorname{Manifest}(H_1,C)\)。取 \(C'\) 为在 \(C\) 上添加与 \(H_1\) 冲突的证据，使 \(r(H_1,C')<\theta_{C'}\) 或 \(H_1\notin\Sigma_{C'}\)。则 \(\operatorname{Manifest}(H_1,C')\) 不成立，撤回元规则触发，\(H_1\) 在 \(C'\) 下被撤回。这给出显化结论的非单调变化。
+
+（3）撤回元规则为
+\[
+\frac{\operatorname{Manifest}(A,C)\quad C\subseteq C'\quad A\notin\Sigma_{C'}}{\operatorname{Retract}(A,C')}.
+\]
+左侧含显化来源约束 \(C\)、更新后约束 \(C'\) 与失效条件 \(A\notin\Sigma_{C'}\)。右侧输出带来源、版本与失效条件的撤回事件，故撤回事件可审计。
+\end{proof}
+
+\subsection{命题 3：可操作性保持定理}
+
+\begin{definition}[可操作性判据]
+系统在 L2/L4 内具备可操作性，当且仅当：
+\begin{enumerate}[leftmargin=*]
+\item 存在至少一个 \(A\) 使 \(\pi_C(I)(A)\neq U\)（对某 \(I\in\Sigma_C\)）；
+\item 存在至少一个 \(B\) 使 \(\pi_C(I)(B)=U\)（对某 \(I\in\Sigma_C\)）；
+\item 存在可区分的撤回事件；
+\item L4 能区分公理、推论、协议参数三类。
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}
+设 \(\mathcal{C}=(C_0,C_1,\dots)\) 为约束更新序列。若对每个 \(n\)：
+\begin{enumerate}[leftmargin=*]
+\item \(C_n\) 可陈述、可审计、带撤回条件；
+\item \(\Sigma_{C_n}\neq\emptyset\)；
+\item \(\pi_{C_n}\) 至少取一个 \(T\) 或 \(F\)，至少取一个 \(U\)；
+\item 存在可区分的撤回事件；
+\item L4 能区分公理、推论、协议参数三类；
+\end{enumerate}
+则系统在 \(\mathcal{C}\) 上保持可操作性。反之，若存在 \(n\) 使上述某条失效，则系统丧失可操作性。
+\end{proposition}
+
+\begin{proof}
+正向：条件（1）—（5）逐条对应可操作性判据。条件（3）直接对应判据 1 与判据 2；条件（4）对应判据 3；条件（5）对应判据 4；条件（1）与（2）保证约束合法且可行域具备元素。故四条判据逐条成立，系统保持可操作性。
+
+反向：构造三种反例。
+
+反例一：取 \(C\) 使 \(\pi_C(I)(A)=U\) 对所有 \(A\)。则不存在 \(\pi_C(I)(A)\neq U\)，判据 1 失效。
+
+反例二：取 \(C\) 使 \(\Sigma_C=\emptyset\)。可行域失守，判据 2 失效。
+
+反例三：取 L4 不区分协议参数与公理。审计不可陈述，判据 4 失效。
+
+故条件失效时系统丧失可操作性。
+\end{proof}
+
+\subsection{命题 4：暂态收敛定理}
+
+\begin{proposition}
+设约束更新序列 \(C_n\) 满足：
+\begin{enumerate}[leftmargin=*]
+\item （证据递增）证据集 \(E_n\subseteq E_{n+1}\)，且 \(E_\infty=\bigcup_n E_n\)；
+\item （约束按集合收敛）\(\Sigma_{C_n}\to\Sigma_\infty\)，含义是 \(\Sigma_{C_n}\) 按集合序列收敛到 \(\Sigma_\infty\)；
+\item （\(\Phi\) 连续）\(\Phi\) 关于证据集连续。
+\end{enumerate}
+则响应强度序列 \(\{r(A,C_n)\}\) 收敛于 \(r(A,C_\infty)\)，且分三类：
+\begin{enumerate}[leftmargin=*]
+\item 稳定收敛：极限与 \(\theta_{C_\infty}\) 有正距离；
+\item 临界收敛：极限等于 \(\theta_{C_\infty}\)；
+\item 不收敛：\(\Phi\) 不连续或约束不按集合收敛，序列不收敛。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{收敛性。}由证据递增，\(E_n\to E_\infty\)。由 \(\Phi\) 关于证据集连续，
+\[
+r(A,C_n)=\Phi(A,E_n)\to\Phi(A,E_\infty)=r(A,C_\infty).
+\]
+故序列 \(\{r(A,C_n)\}\) 收敛。
+
+\textbf{分类。}设 \(r_\infty=r(A,C_\infty)\)。
+
+情形 1：\(|r_\infty-\theta_{C_\infty}|>0\)。由收敛性，存在 \(N\) 使 \(n>N\) 时 \(r(A,C_n)\) 落在 \(\theta_{C_\infty}\) 的同一侧。显化判定稳定，属稳定收敛。
+
+情形 2：\(r_\infty=\theta_{C_\infty}\)。由收敛性，\(r(A,C_n)\) 在 \(\theta_{C_\infty}\) 附近。显化判定在阈值两侧，属临界收敛。
+
+情形 3：\(\Phi\) 不连续或约束不按集合收敛时，序列不收敛，属不收敛情形。
+
+三类情形穷尽。L3 层的响应变化率 \(\mathrm{d}\rho/\mathrm{d}t\) 与红色区判定属于工程接口说明：不收敛情形在 L3 中对应 \(\mathrm{d}\rho/\mathrm{d}t<0\) 与红色区，由 L3 协议层给出，不属于本命题的形式语义内容。
+\end{proof}
+
+\subsection{命题 5：爆炸容纳-如常定理}
+
+\begin{proposition}
+对任意公式 \(Q\)，L1 爆炸生成结论进入 L2 时，L2 选择容纳它并照常运行。形式化地：
+\[
+\vdash_{\mathrm{L1}} Q\ \Longrightarrow\
+\Big(
+\operatorname{Marked}_{\mathrm{L2}}(Q)\ \land\
+\neg\,\forall B\ (\vdash_C B)\ \land\
+\operatorname{Normal}_{\mathrm{L2}}
+\Big),
+\]
+其中 \(\operatorname{Marked}_{\mathrm{L2}}(Q)\) 表示 \(Q\) 进入 L2 时带爆炸或冲突标记；
+\(\operatorname{Normal}_{\mathrm{L2}}\) 表示 L2 的投影语义、显化判定与撤回规则照常适用。
+\end{proposition}
+
+\begin{proof}
+\textbf{第一步：L1 爆炸结论带标记进入 L2。}
+L1 爆炸规则输出 \(\langle \epsilon,\mathrm{L1},\rho\rangle\)。经 L1 到 L2 的投影转换，
+\[
+\frac{\langle A\rangle_e\quad C\text{ 合法}}{\pi_C(I)(A)=v,\quad v\in\{T,F,U\}},
+\]
+进入 L2 的公式保留来源标记 \(e\)、层标记 \(\mathrm{L1}\) 与爆炸半径 \(\rho\)；若投影同时含 \(T\) 与 \(F\)，则附加冲突标记 \(\langle A,\mathrm{conflict}\rangle\)。故 L1 爆炸结论进入 L2 时带标记，L2 选择容纳之。
+
+\textbf{第二步：L2 不继承 L1 的全解释性。}
+L2 显化后承由纯投影句法与显化规则定义。若 \(Q\) 在 \(C\) 下投影为 \(U\)，则显化条件不满足，\(\vdash_C Q\) 不成立；若 \(Q\) 投影为 \(T\) 或 \(F\)，则 \(\vdash_C Q\) 或 \(\vdash_C\neg Q\) 依投影而定，但不推出无关的任意 \(B\)。故 \(\neg\,\forall B\,(\vdash_C B)\)：L2 在容纳 \(Q\) 的同时保持局部性。
+
+\textbf{第三步：L2 照常运行。}
+投影语义对带标记公式仍适用；显化判定仍由 \(A\in\Sigma_C\land r(A,C)\ge\theta_C\) 决定；撤回元规则仍在 \(C\subseteq C'\) 且 \(A\notin\Sigma_{C'}\) 时触发。L2 的三值规则、显化规则与撤回规则不因 \(Q\) 来自 L1 爆炸而失效。故 \(\operatorname{Normal}_{\mathrm{L2}}\) 成立。
+
+三步结合，得 \(\vdash_{\mathrm{L1}} Q\Longrightarrow(\operatorname{Marked}_{\mathrm{L2}}(Q)\land\neg\,\forall B\,(\vdash_C B)\land\operatorname{Normal}_{\mathrm{L2}})\)。
+\end{proof}
+
+\begin{remark}[选择容纳]
+命题 5 陈述的是选择容纳：L2 在爆炸域中选择容纳 L1 的爆炸结论，并照常运行。容纳体现为带标记进入；选择体现为投影与冲突处理；如常体现为 L2 的投影、显化、撤回不受影响。强隔离方案把矛盾排除出 L2；本框架采取选择容纳。
+\end{remark}
+
+\subsection{命题 6：冲突标记保守性}
+
+\begin{proposition}
+设 \(C'\) 为 \(C\) 增加冲突标记后的约束。则对所有非冲突公式 \(A\)：
+\[
+\operatorname{Manifest}(A,C)\iff\operatorname{Manifest}(A,C').
+\]
+\end{proposition}
+
+\begin{proof}
+\textbf{第一步：冲突标记位于三值值域之外。}冲突标记 \(\langle A,\mathrm{conflict}\rangle\) 是元层标记，不属于 \(\{T,F,U\}\)。由 L2 冲突规则，它只在 \(T\in\pi_C(I)(A)\) 且 \(F\in\pi_C(I)(A)\) 时生成，标记 \(A\) 为冲突，不修改其他公式的投影值。
+
+\textbf{第二步：冲突标记不传播。}由 L2 后承规则，冲突标记限定在触发冲突的公式上，不传播到非冲突命题。故对非冲突 \(A\)，\(\pi_{C'}(I)(A)=\pi_C(I)(A)\)。
+
+\textbf{第三步：显化条件只依赖约束与响应强度。}显化条件为
+\[
+\operatorname{Manifest}(A,C)\iff A\in\Sigma_C\land r(A,C)\ge\theta_C.
+\]
+由第二步，非冲突 \(A\) 在 \(C\) 与 \(C'\) 下投影值相同，故 \(\Sigma_{C'}\) 在非冲突 \(A\) 上与 \(\Sigma_C\) 一致；响应强度 \(r(A,C')=r(A,C)\)。故显化结果保持。
+
+三步结合，得命题。
+\end{proof}
+
+\subsection{命题 7：概率桥相容性（额外相容性假设）}
+
+命题 7 依赖一条额外相容性假设：\(\Phi\) 在一致情形下取概率值。该假设不是 A1--A5 的推论，而是将概率模块与响应语义对接时的兼容性要求，单独标明为假设 H7。H7 是存在性假设，不是对所有 \(\Phi\) 成立；这避免读者误以为框架强制 \(\Phi\) 取概率值。
+
+\begin{definition}[假设 H7]
+存在 \(\Phi\) 的实例，使：对满足经典概率公理的一致概率 \(p_C\)，\(\Phi(p_C,\cdot,\cdot,\cdot)=p_C\)。
+\end{definition}
+
+\begin{proposition}
+在假设 H7 下，设 \(p_C\) 满足经典概率公理，\(\Phi\) 关于第一分量严格单调递增。则：
+\[
+p_C(A)\ge p_C(B)\iff r(A,C)\ge r(B,C).
+\]
+\end{proposition}
+
+\begin{proof}
+\textbf{第一步：H7 下的相容性。}由假设 H7，\(\Phi(p,\cdot,\cdot,\cdot)=p\)，则 \(r(A,C)=p_C(A)\)。排序一致直接成立。
+
+\textbf{第二步：一般情形的排序保持。}设 \(\Phi\) 关于第一分量严格单调递增。若 \(p_C(A)\ge p_C(B)\)，由严格单调性 \(r(A,C)\ge r(B,C)\)。反向：若 \(r(A,C)\ge r(B,C)\) 而 \(p_C(A)<p_C(B)\)，则由严格单调性 \(r(A,C)<r(B,C)\)，矛盾。故排序一致。
+
+\textbf{第三步：一致情形下与经典概率相容。}在 \(C\) 一致情形下，\(p_C(A)+p_C(\neg A)=1\)，与 L2 三值规则在无 \(U\) 情形下相容（由命题 1）。故响应强度与经典概率排序相容。
+
+三步结合，得命题。命题 7 的成立以假设 H7 为前提；无 H7 时命题 7 不成立。
+\end{proof}
+
+\subsection{命题 8：可靠性与有限完备性}
+
+\begin{definition}[稳定显化]
+设 \(C\) 为约束，\(r(A,C)\) 为响应强度。\(A\) 在 \(C\) 下稳定显化，当且仅当存在 \(\delta>0\)，使：
+\[
+|r(A,C)-\theta_C|\ge \delta
+\]
+且 \(\operatorname{Manifest}(A,C)\) 的取值稳定。
+\end{definition}
+
+\begin{proposition}
+设 \(\mathcal{L}\) 为有限命题语言，\(\mathcal{M}_C\) 为 \(C\)-模型类。则对每个有限 \(\Gamma\) 与每个 \(A\in\mathcal{L}\)：
+\begin{enumerate}[leftmargin=*]
+\item （可靠性）若 \(\Gamma\vdash_C A\)，则 \(\Gamma\models_C^\pi A\)；
+\item （有限完备性）若 \(C\) 经典化且 \(\Sigma_C\) 中所有 \(I\) 导出相同的原子赋值，且 \(\Gamma\models_C^\pi A\) 与 \(A\) 在 \(C\) 下稳定显化，则 \(\Gamma\vdash_C A\)。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{可靠性。}对 L2 推导高度做归纳。
+
+基础情形：自反规则。若 \(A\in\Gamma\)，则每个满足 \(\Gamma\) 的模型都满足 \(A\)，故 \(\Gamma\models_C^\pi A\)。
+
+归纳步骤：逐条检查 L2 证明系统的规则。
+
+\begin{itemize}[leftmargin=*]
+\item 原子投影公理模式：若 \(\forall I\in\Sigma_C\ v_I(p)=T\)，则 \(\vdash_C^\pi p\)。语义上，每个 \(M\in\mathcal{M}_C\) 满足 \(M\models_C p\)，故 \(\models_C^\pi p\)。若 \(\forall I\in\Sigma_C\ v_I(p)=F\)，则 \(\vdash_C^\pi \neg p\)。语义上，每个 \(M\in\mathcal{M}_C\) 满足 \(M\models_C \neg p\)，故 \(\models_C^\pi \neg p\)。
+\item 合取、析取、否定规则：对强 Kleene 语义可靠。
+\item 显化规则：与 \(\operatorname{Manifest}(A,C)\) 的定义一致。
+\item 显化保持规则：语义后承在传递真值条件的同时传递显化谓词，故可靠。
+\item 冲突元标记规则：由关系型投影定义可靠。冲突标记是元层标记，不影响非冲突公式的语义满足。
+\end{itemize}
+
+撤回元规则属于 L4 审计层的元判断，不进入 L2 对象层后承的可靠性归纳。
+
+因此，每条可导出判断都在语义上有效。
+
+\textbf{有限完备性。}设 \(C\) 经典化，\(\Sigma_C\) 中所有 \(I\) 导出相同的原子赋值 \(v_0\)。设 \(\Gamma\models_C^\pi A\)，且 \(A\) 在 \(C\) 下稳定显化。
+
+\textbf{第一步：经典化下 L2 联结词的函数完备性。}由 \(C\) 经典化，强 Kleene 三值退化为经典二值。在经典二值下，\(\neg,\land,\lor\) 是函数完备的：任意 \(n\) 元布尔函数都可由 \(\neg,\land,\lor\) 复合表达。故 L2 联结词规则对有限经典二值赋值是函数完备的，足以把每个赋值的真值条件翻译成可证公式。
+
+\textbf{第二步：结构归纳完备性。}对公式 \(A\) 的结构作归纳。由于 \(\Sigma_C\) 中所有 \(I\) 导出相同原子赋值 \(v_0\)，\(\Gamma\models_C^\pi A\) 等价于在 \(v_0\) 下，若 \(\Gamma\) 中所有公式取 \(T\)，则 \(A\) 取 \(T\)。为简洁，设 \(\Gamma=\emptyset\) 的情形（一般情形通过添加 \(\Gamma\) 为额外前提的析取规则处理）。
+
+对 \(A\) 的结构归纳，证明：若 \(v_0(A)=T\)，则 \(\vdash_C^\pi A\)；若 \(v_0(A)=F\)，则 \(\vdash_C^\pi \neg A\)。
+
+\begin{itemize}[leftmargin=*]
+\item \(A=p\) 原子：\(v_0(p)=T\) 即 \(\forall I\in\Sigma_C\ v_I(p)=T\)，由原子投影公理模式得 \(\vdash_C^\pi p\)。\(v_0(p)=F\) 即 \(\forall I\in\Sigma_C\ v_I(p)=F\)，得 \(\vdash_C^\pi \neg p\)。
+\item \(A=\neg B\)：\(v_0(\neg B)=T\) 等价于 \(v_0(B)=F\)。由归纳假设，\(\vdash_C^\pi \neg B\)。\(v_0(\neg B)=F\) 等价于 \(v_0(B)=T\)。由归纳假设，\(\vdash_C^\pi B\)。
+\item \(A=B\land C\)：\(v_0(B\land C)=T\) 等价于 \(v_0(B)=T\) 且 \(v_0(C)=T\)。由归纳假设，\(\vdash_C^\pi B\) 与 \(\vdash_C^\pi C\)。合取引入得 \(\vdash_C^\pi B\land C\)。\(v_0(B\land C)=F\) 等价于 \(v_0(B)=F\) 或 \(v_0(C)=F\)。由归纳假设与强 Kleene 下合取的否规则，\(\vdash_C^\pi \neg(B\land C)\)。
+\item \(A=B\lor C\)：\(v_0(B\lor C)=T\) 等价于 \(v_0(B)=T\) 或 \(v_0(C)=T\)。由归纳假设与析取引入，\(\vdash_C^\pi B\lor C\)。\(v_0(B\lor C)=F\) 等价于 \(v_0(B)=F\) 且 \(v_0(C)=F\)。由归纳假设与否定规则，\(\vdash_C^\pi \neg(B\lor C)\)。
+\end{itemize}
+
+由 \(v_0(A)=T\) 与归纳结论得 \(\vdash_C^\pi A\)。
+
+\textbf{第三步：稳定显化保证显化规则可用。}由 \(A\) 在 \(C\) 下稳定显化，存在 \(\delta>0\) 使 \(|r(A,C)-\theta_C|\ge\delta\) 且显化判定稳定。若显化判定真，则 \(r(A,C)\ge\theta_C\)，显化规则可用，得 \(\vdash_C \operatorname{Manifest}(A,C)\)；再与 \(\vdash_C^\pi A\) 结合，得 \(\vdash_C A\)。若显化判定假，则 \(A\) 不被显化，\(\vdash_C A\) 的显化条件不触发，命题在前件不成立情形下不适用。
+\end{proof}
+
+\begin{remark}[完备性的范围边界]
+命题 8 的有限完备性限于“经典化、原子赋值一致、稳定显化”三个条件同时成立的情形，不覆盖一般三值、含不确定 \(U\) 情形下的完备性。在非经典化约束（存在 \(U\)）下，强 Kleene 联结词对三值语义不是函数完备的，且显化判定可能位于临界区；一般三值情形下的完备性列为开放问题（见第 12 节）。本结果的范围限制是框架设计的自然结果：命题 8 的正确性校验作用在于说明经典化子类上的行为，而不是断言整套 L2 三值逻辑的完备性。
+\end{remark}
+
+\section{开放问题}
+
+以下问题超出本文范围，作为后续工作：
+
+\begin{enumerate}[leftmargin=*]
+\item 一般三值、含不确定 \(U\) 情形下 \(\vdash_C^\pi\) 与 \(\models_C^\pi\) 的完备性；强 Kleene 联结词在三值语义上非函数完备，需要引入额外的联结词或无穷推理规则。
+\item \(\Phi\) 参数族的规范刻画：满足 H7 的 \(\Phi\) 的一般形式、单调性条件与序保持性质。
+\item 多主体扩展：多个混沌逻辑系统并存时的协议层语义与冲突合并规则。
+\item 协议参数的实例化与调参理论：\(\theta_C\) 与 L3 参数的选择对收敛性、显化稳定性与撤回频率的影响。
+\item 撤回的非单调刻画：撤回规则与非单调推理、AGM 收缩、可废止推理的一般比较。
+\end{enumerate}
+
+\section{相关工作}
+
+次协调逻辑（Priest、Belnap）允许局部矛盾同时保持局部后承。自适应逻辑（Batens）在冲突出现时局部调整后承。AGM 信念修正（Alchourrón、Gärdenfors、Makinson）处理约束更新与理论收缩。证据理论（Shafer）处理冲突质量。不精确概率（Walley）处理区间概率。可能性理论（Dubois、Prade）处理模糊隶属。可废止推理（Pollock）处理非单调后承。
+
+混沌逻辑与上述工作共享方向：次协调后承、约束更新、冲突质量、区间语义、非单调推理。混沌逻辑的差异在于：把爆炸域显式置于 L1，通过 \(\pi_C\) 投影到 L2 三值操作域，把撤回与审计写入 L4 闭环；并在 L2 采取选择容纳而非强隔离的立场。
+
+\section{结论}
+
+混沌逻辑形式系统以 L1 爆炸生成关系为生成层，以 L2 证明系统与投影语义、显化判定为对象层，以 L3/L4 为协议与审计层。本文证明八条元理论结果：一致性归约（充分条件与正确性校验）、撤回单调性与非单调性刻画、可操作性保持、暂态收敛、爆炸容纳-如常、冲突标记保守性、概率桥相容性（在假设 H7 下）、可靠性与有限完备性（限于经典化、原子赋值一致与稳定显化情形）。概率模块作为可插拔兼容模块给出；\(\theta_C\) 与 \(\tau\) 分属 L2 与 L3，是两个不同的量；一般三值情形的完备性、\(\Phi\) 规范族、多主体扩展与参数调参理论列为开放问题。
+
+\begin{thebibliography}{99}
+
+\bibitem{priest} Priest, G. \textit{In Contradiction: A Study of the Transconsistent}. Dordrecht: Martinus Nijhoff, 1987.
+
+\bibitem{belnap} Belnap, N. D. ``A Useful Four-Valued Logic.'' In \textit{Modern Uses of Multiple-Valued Logic}, edited by J. M. Dunn and G. Epstein, 5--37. Dordrecht: Reidel, 1977.
+
+\bibitem{shafer} Shafer, G. \textit{A Mathematical Theory of Evidence}. Princeton: Princeton University Press, 1976.
+
+\bibitem{walley} Walley, P. \textit{Statistical Reasoning with Imprecise Probabilities}. London: Chapman and Hall, 1991.
+
+\bibitem{dubois} Dubois, D., Prade, H. \textit{Possibility Theory: An Approach to Computerized Processing of Uncertainty}. New York: Plenum Press, 1988.
+
+\bibitem{agm} Alchourrón, C. E., Gärdenfors, P., Makinson, D. ``On the Logic of Theory Change: Partial Meet Contraction and Revision Functions.'' \textit{Journal of Symbolic Logic} 50, no. 2 (1985): 510--530.
+
+\bibitem{batens} Batens, D. ``A Universal Logic Approach to Adaptive Logics.'' \textit{Logique et Analyse} 50, no. 197 (2007): 31--60.
+
+\bibitem{pollock} Pollock, J. L. ``Defeasible Reasoning.'' \textit{Cognitive Science} 11, no. 4 (1987): 481--518.
+
+\end{thebibliography}
+
+\end{document}

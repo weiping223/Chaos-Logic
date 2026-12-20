@@ -1,0 +1,621 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsthm}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.2}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{The Formal System of Chaos Logic: Layered Consequence, Projection Semantics, and Metatheory}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper presents a layered formal system for Chaos Logic. Chaos Logic addresses two families of situations: dialectical logic cannot distinguish primary and secondary contradictions a priori when evidence is sparse and probabilities are nearly uniform; in classical logic, contradictions trigger explosion, and the standard strategy is to isolate the explosion domain. Our position is to admit contradictions and continue reasoning \textit{inside} the explosion domain. The system consists of four layers: L1 (explosion generation), L2 (three-valued operation), L3 (protocol control), and L4 (meta-audit). We define the L1 explosion-generating calculus, the L2 proof system with projection semantics, manifestation judgments, the class of projection operators $\pi_C$, response strength semantics $r(A,C)$, and a probabilistic conflict module. Eight metatheoretic results are established: consistency reduction, characterization of monotonicity and nonmonotonicity for retraction, preservation of operability, transient convergence, explosion containment with normal operation, conservativity of conflict markers, probabilistic bridge compatibility, soundness, and finite completeness. Finite completeness is restricted to the classical, atomically consistent, and stably manifested case; completeness for the general three-valued case with the indeterminate value $U$ is listed as an open problem.
+\end{abstract}
+
+\noindent\textbf{Keywords:} layered consequence; explosion generation; three-valued logic; projection semantics; response strength; metatheory
+
+\section{Introduction}
+Chaos Logic is motivated by two lines of inquiry.
+
+The first line comes from dialectical logic. Dialectical logic distinguishes primary from secondary contradictions. When evidence is scarce, probability distributions are nearly uniform, and constraints remain to be accumulated, the ordering of primary versus secondary contradictions depends on posterior constraints and cannot be fixed in advance. Under equiprobable conditions, contradictions cannot be prioritized a priori. Chaos Logic formalizes this situation: the ordering is dynamic under a constraint $C$; equiprobable cases retain multiple hypotheses, intervals, and sequential updating.
+
+The second line concerns logical explosion. In classical logic, a contradiction entails everything, producing explosion. Faced with explosion, the usual strategy is to isolate the explosion domain: paraconsistent logics permit local contradictions while blocking the propagation of explosion; stronger isolation schemes exclude contradictions from the object layer altogether. Isolation answers how to keep explosion out. Chaos Logic addresses a different question: what reasoning should be followed if we are already inside the explosion domain? Our answer is to admit contradictions and continue normal operation within the explosion domain. L1 retains explosion generation, while L2 selects and accommodates the exploded conclusions from L1 via constrained projection; formulas enter with markers, and projection, manifestation, and retraction proceed normally.
+
+The construction separates explosion generation (L1) from coordinated projected inference at the object level (L2). Stabilizing protocols are placed in L3, and auditing plus retraction are handled in L4. Dialectical logic appears only as motivation; all formal arguments are developed independently. The paper gives the axiom layer, layered language, L1 explosion calculus, projection operators, L2 proof system, projection semantics, manifestation judgments, response strength semantics, the probabilistic module, and full proofs for the eight metatheoretic propositions.
+
+\section{Preliminaries: Chaos Domains, Constraints, and Symbolic Dependencies}
+Let $\Theta_0$ denote the unique truth domain: constant, latent, outside observation, serving as a limit and regularization commitment, external to testable semantics.
+
+Let $\Theta$ be the set of candidate interpretations. L1 formulas are evaluated over these interpretations; L1 generates candidate formulas, which pass through projection into L2.
+
+A constraint $C$ is a set of constraint conditions. From $C$ we derive three families of objects:
+\[
+C \longrightarrow \Sigma_C=\phi_C(\Theta) \quad(\text{constrained set of interpretations})
+\]
+\[
+C \longrightarrow \pi_C:\Sigma_C \to \mathcal{P}(\{T,F,U\}) \quad(\text{projection operator, relational by default})
+\]
+\[
+(C,\pi_C,\text{probability and evidence}) \longrightarrow r(A,C) \quad(\text{response strength, via }\Phi)
+\]
+\[
+(C,\Sigma_C,\pi_C,r,\theta_C) \longrightarrow \operatorname{Manifest}(A,C) \quad(\text{manifestation judgment})
+\]
+
+Here $\theta_C$ is the L2 manifestation threshold, a protocol parameter. The symbol $\tau$ is the L3 self-referential tension coefficient, a dashboard reading; $\theta_C$ and $\tau$ are distinct quantities. In this formal development we use only $\theta_C$; $\tau$ appears only in descriptive L3 protocol discussion and is not numerically instantiated in the formal part.
+
+Constraint expansion is written $C\subseteq C'$. The filtering map $\phi_C$ is antitone: if $C\subseteq C'$, then $\phi_{C'}(\Theta)\subseteq \phi_C(\Theta)$. This is the defining property of constraint filtering.
+
+A $C$-model $M$ is a pair $(I,v)$ where $I\in\Sigma_C$ and $v$ is a three-valued valuation induced by $\pi_C(I)$, obeying strong Kleene truth conditions. The class of all $C$-models is denoted $\mathcal{M}_C$.
+
+\section{Axiom Layer}
+\paragraph{A1 Paradox Axiom (Generator)}
+There exists a generator $\epsilon\in\Theta$ and a proposition $P_\epsilon$ such that $P_\epsilon\land\neg P_\epsilon$ holds in L1:
+\[
+\exists \epsilon\in\Theta\ \exists P_\epsilon\ \big(P_\epsilon\land\neg P_\epsilon \text{ holds in L1}\big).
+\]
+This contradiction is the trigger for explosion. A1 asserts the existence of the generator contradiction; it does not claim that every proposition is self-contradictory.
+
+\paragraph{A2 Global Axiom (Explosion Rule)}
+From the generator contradiction, every proposition may be generated as a candidate within L1:
+\[
+\Theta\vdash_{\mathrm{L1}}(P_\epsilon\land\neg P_\epsilon)\to Q,\quad \text{for arbitrary } Q.
+\]
+
+\paragraph{A3 Constraint Axiom}
+Every realistic reasoning situation comes equipped with constraints $C$; constraints function as filtering maps and lie outside the ordinary propositions of $\Theta$:
+\[
+\phi_C:\Theta\to\mathcal{P}(\Theta).
+\]
+
+\paragraph{A4 Convergence Axiom}
+Under constraint $C$, $\Theta$ contracts to the constrained interpretation set $\Sigma_C$. If $C$ is sufficient and consistent, $\Sigma_C$ may shrink to a singleton or finite set:
+\[
+\Theta\models_C A \iff A \text{ holds on all } I\in\Sigma_C \text{ and } \Sigma_C \text{ is minimal}.
+\]
+
+\paragraph{A5 Response-Truth Axiom}
+The truth status of a proposition $A$ under scenario $C$ is given by its response strength:
+\[
+r(A,C)\in[0,\infty].
+\]
+The value $r=\infty$ means fully manifested; $r=0$ means filtered out by the constraint; intermediate values correspond to partial manifestation.
+
+\section{Layered Languages L0--L4}
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{c l Y c Y}
+\toprule
+Layer & Name & Content & Explosion permission & Role \\
+\midrule
+L0 & Unique truth domain $\Theta_0$ & Constant, latent, outside observation & Outside proof layers & Limit / regularization commitment \\
+L1 & Explosion generation domain $\Theta$ & Generator contradiction, explosion rule & Explosion-permitted & Candidate generation, singularity marking \\
+L2 & Three-valued operational domain $\Omega$ & Projection $\pi_C$, Kleene valuation, manifestation & Selective containment, local paraconsistency & Object-level proof and semantic judgment \\
+L3 & Protocol control layer $\Pi$ & Dashboard, interlocks, region classification & Selective containment, engineering rules & Transient stabilization \\
+L4 & Meta-audit layer $\mathcal{M}$ & Markers, retraction, operability criteria & Selective containment, descriptive layer & Statedness and auditability \\
+\bottomrule
+\end{tabularx}
+\caption{Layers of Chaos Logic}
+\end{table}
+
+All layers selectively admit contradictions inside the explosion domain while preserving normal operation of the layer. Local paraconsistency in L2 and descriptive stability in L4 both follow from this selective containment.
+
+The languages are defined as follows:
+\begin{itemize}[leftmargin=*]
+\item $L_1$: $\neg,\land,\lor,\to$, singularity marker $e$, explosion marker $\langle e,\mathrm{L1},\rho\rangle$;
+\item $L_2$: projection operator $\pi_C$, three values $\{T,F,U\}$, conflict marker $\langle A,\mathrm{conflict}\rangle$, manifestation predicate $\operatorname{Manifest}(\cdot,C)$;
+\item $L_3$: protocol parameters $\tau,w_\tau,\eta,\delta_{\mathrm{abort}},\mathrm{d}\rho/\mathrm{d}t$;
+\item $L_4$: audit markers, retraction conditions, parameter version numbers.
+\end{itemize}
+
+Each well-formed formula carries a layer label $\ell\in\{\mathrm{L1},\mathrm{L2},\mathrm{L3},\mathrm{L4}\}$.
+
+\subsection{L2 Well-Formed Formula Formation Rules}
+L2 well-formed formulas (L2 wffs) are generated by:
+\begin{enumerate}[leftmargin=*]
+\item Propositional atoms $A$ are L2 wffs;
+\item If $A,B$ are L2 wffs, then $\neg A$, $A\land B$, $A\lor B$ are L2 wffs;
+\item If $A,B$ are L2 wffs, then $A\to B$ is an L2 wff; $A\to B$ abbreviates $\neg A\lor B$ (material implication under strong Kleene semantics);
+\item If $A$ is an L2 wff, then $\operatorname{Manifest}(A,C)$ is an L2 wff;
+\item If $A$ is an L2 wff, then $\langle A,\mathrm{conflict}\rangle$ is an L2 meta-marker (meta-level, not an object wff);
+\item $T,F,U$ are projection values in the range of $\pi_C$, not independent L2 wffs.
+\end{enumerate}
+
+\section{L1 Explosion-Generating Calculus}
+L1 axiom schema:
+\[
+P_\epsilon\land\neg P_\epsilon \quad(\text{generator contradiction, marked L1}).
+\]
+
+The L1 generation relation $\vdash_{\mathrm{L1}}$ is the closure of the following rules.
+
+\paragraph{Reflexivity}
+\[
+\frac{A\in\Gamma}{\Gamma\vdash_{\mathrm{L1}} A \ \langle \text{no explosion marker}\rangle}
+\]
+
+\paragraph{Explosion Rule}
+\[
+\frac{\Gamma\vdash_{\mathrm{L1}} P_\epsilon\land\neg P_\epsilon \ \langle \mathrm{L1}\rangle}{\Gamma\vdash_{\mathrm{L1}} Q \ \langle \epsilon,\mathrm{L1},\rho\rangle}
+\]
+for arbitrary $Q$, with generator marker $\epsilon$, layer label $\mathrm{L1}$, and explosion radius $\rho$.
+
+L1 derivations do not carry truth valuations. Their role is to generate candidate formula sets, which are later filtered by projection operators into L2. $\Gamma\vdash_{\mathrm{L1}} Q$ means $Q$ is generated as a candidate from $\Gamma$ with an explosion marker; this relation does not preserve truth, and is fundamentally different from L2 projected semantic consequence. An L1-generated conclusion does not enter L2 until projection and marking are applied.
+
+\section{The Class of Projection Operators}
+Define the class of projection operators:
+\[
+\pi_C:\Sigma_C\to\mathcal{P}(\{T,F,U\}).
+\]
+Functional projections are the special case where each image is a singleton; relational projections allow a formula to receive multiple values under the same constraint. A projection is legitimate when:
+\begin{enumerate}[leftmargin=*]
+\item $C$ is statable;
+\item $C$ is auditable;
+\item $C$ carries retraction conditions;
+\item The feasible domain $\Sigma_C$ is nonempty.
+\end{enumerate}
+
+\subsection{Relational Projection and Model Valuation}
+For a $C$-model $M=(I,v)$ with $I\in\Sigma_C$, the valuation convention is:
+\[
+v_M(A)=T \iff T\in\pi_C(I)(A),\qquad v_M(A)=F \iff F\in\pi_C(I)(A).
+\]
+If neither $T$ nor $F$ belongs to $\pi_C(I)(A)$, then $v_M(A)=U$. If both $T\in\pi_C(I)(A)$ and $F\in\pi_C(I)(A)$ hold simultaneously, the conflict meta-marker $\langle A,\mathrm{conflict}\rangle$ is triggered, and $v_M(A)$ is conservatively recorded as $U$. Functional projection is the degenerate case in which $v_M$ is a truth function. We write $v_M(A)$ and $v_I(A)$ interchangeably.
+
+\begin{remark}[Conflict markers are a framework convention]
+The rule “simultaneous $T,F$ triggers a conflict marker and the valuation conservatively becomes $U$” is a chosen convention for this framework, not forced by strong Kleene three-valued logic itself. Strong Kleene semantics only supplies truth tables over $\{T,F,U\}$; conflict meta-markers are extra meta-level information introduced to record multi-valued projection and do not participate in three-valued truth computation.
+\end{remark}
+
+\section{L2 Proof System}
+This section gives the object-level proof rules for L2. L2 wffs are built from propositional atoms, $\neg,\land,\lor$ (with abbreviated $\to$), and the manifestation predicate $\operatorname{Manifest}(\cdot,C)$; conflict meta-markers are additional.
+
+Let $\Gamma$ be a finite set of L2 wffs. The judgment $\Gamma\vdash_C A$ means that $A$ is derivable from $\Gamma$ in the L2 manifested consequence system under constraint $C$.
+
+\paragraph{Structural Rule: Reflexivity}
+\[
+\frac{A\in\Gamma}{\Gamma\vdash_C A}
+\]
+
+\paragraph{Conjunction Introduction}
+\[
+\frac{\Gamma\vdash_C A,\quad \Gamma\vdash_C B}{\Gamma\vdash_C A\land B}
+\]
+\paragraph{Conjunction Elimination}
+\[
+\frac{\Gamma\vdash_C A\land B}{\Gamma\vdash_C A},\qquad
+\frac{\Gamma\vdash_C A\land B}{\Gamma\vdash_C B}
+\]
+
+\paragraph{Disjunction Introduction}
+\[
+\frac{\Gamma\vdash_C A}{\Gamma\vdash_C A\lor B},\qquad
+\frac{\Gamma\vdash_C B}{\Gamma\vdash_C A\lor B}
+\]
+\paragraph{Disjunction Elimination}
+\[
+\frac{\Gamma\vdash_C A\lor B,\quad \Gamma,A\vdash_C C,\quad \Gamma,B\vdash_C C}{\Gamma\vdash_C C}
+\]
+
+\paragraph{Negation Rules (compatible with strong Kleene semantics)}
+We adopt the following De Morgan weak rules:
+\[
+\frac{\Gamma\vdash_C \neg(A\land B)}{\Gamma\vdash_C \neg A\lor \neg B},\qquad
+\frac{\Gamma\vdash_C \neg(A\lor B)}{\Gamma\vdash_C \neg A\land \neg B}
+\]
+
+\begin{remark}[Choice of negation rules]
+The law of excluded middle $A\lor\neg A$ and double-negation elimination $\neg\neg A\to A$ are not adopted as general rules, to accommodate the indeterminate value $U$. Under strong Kleene semantics, $A\lor\neg A$ is not true when $v(A)=U$, and $\neg\neg A\to A$ fails similarly. In the classical subclass (Proposition 1), $U$ disappears and these principles are automatically recovered. This is a generalization for the $U$-case.
+\end{remark}
+
+\paragraph{Atomic Projection Axiom Schema (relative to $C$)}
+For an atomic proposition $p$:
+\[
+\frac{\forall I\in\Sigma_C:\ v_I(p)=T}{\vdash_C^{\pi} p},\qquad
+\frac{\forall I\in\Sigma_C:\ v_I(p)=F}{\vdash_C^{\pi} \neg p}
+\]
+where $\vdash_C^\pi$ denotes pure projected syntactic consequence without manifestation thresholds.
+
+\begin{remark}[Status of atomic projection axioms]
+The atomic projection axiom schema is a constraint-relative axiom schema, not a move that directly infers syntax from model truth. Its strength is determined by $C$: if $C$ fixes $p$ to true over all $I\in\Sigma_C$, then $p$ may be taken as an axiom; otherwise it is not. Pure projected syntax $\vdash_C^\pi$ and pure projected semantics $\models_C^\pi$ are defined independently; they are shown equivalent under finite classical conditions in Proposition 8, avoiding circularity.
+\end{remark}
+
+\paragraph{Manifestation Rule}
+\[
+\frac{A\in\Sigma_C,\quad r(A,C)\ge \theta_C}{\Gamma\vdash_C \operatorname{Manifest}(A,C)}
+\]
+
+\paragraph{Manifestation Preservation Rule}
+\[
+\frac{\Gamma\vdash_C^\pi A\to B,\quad \Gamma\vdash_C \operatorname{Manifest}(A,C)}{\Gamma\vdash_C \operatorname{Manifest}(B,C)}
+\]
+where $A\to B$ abbreviates $\neg A\lor B$.
+
+\paragraph{Conflict Meta-Marker Rule}
+\[
+\frac{T\in\pi_C(I)(A),\quad F\in\pi_C(I)(A)}{\Gamma\vdash_C \langle A,\mathrm{conflict}\rangle}
+\]
+This matches the relational projection definition: conflict is triggered exactly when the projection of $A$ contains both $T$ and $F$.
+
+Pure projected syntax $\vdash_C^\pi$ is generated by the atomic projection axiom schema plus the strong Kleene connective rules (reflexivity, conjunction, disjunction, negation). Full L2 manifested consequence $\vdash_C$ is the closure of pure projected syntax, the manifestation rule, and manifestation preservation. Retraction is a meta-rule belonging to L4 and is not part of the L2 object-level consequence relation.
+
+\paragraph{Retraction Meta-Rule (L4 meta-level)}
+\[
+\frac{\operatorname{Manifest}(A,C),\quad C\subseteq C',\quad A\notin\Sigma_{C'}}{\operatorname{Retract}(A,C')}
+\]
+This yields a retraction event at the audit layer and is not an L2 object-level inference.
+
+\section{L2 Projection Semantics and Manifestation Judgments}
+L2 uses strong Kleene three-valued semantics: conjunction takes the minimum, disjunction the maximum, negation swaps $T/F$ and fixes $U$. Conflict markers $\langle A,\mathrm{conflict}\rangle$ lie outside the three-valued truth range.
+
+\subsection{Separate Definitions for Pure Projected Syntax and Semantics}
+\begin{definition}[Pure projected syntax]
+$\Gamma\vdash_C^{\pi} A$ is the closure of:
+\begin{enumerate}[leftmargin=*]
+\item Reflexivity: $A\in\Gamma \Rightarrow \Gamma\vdash_C^\pi A$;
+\item Atomic projection axiom schema;
+\item Strong Kleene connective rules for conjunction, disjunction, negation.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[$C$-model satisfaction]
+Given a $C$-model $M=(I,v)$, write $M\models_C A$ if $v(A)=T$. If for every $M\in\mathcal{M}_C$, whenever $M\models_C B$ for all $B\in\Gamma$ we also have $M\models_C A$, then write $\Gamma\models_C^\pi A$.
+\end{definition}
+
+\begin{definition}[Pure projected semantics]
+\[
+\Gamma\models_C^\pi A \iff \forall M\in\mathcal{M}_C\ \big((\forall B\in\Gamma\ M\models_C B)\Rightarrow M\models_C A\big).
+\]
+\end{definition}
+
+Pure projected syntax and semantics are defined independently; they are linked by soundness and finite completeness under the classical conditions of Proposition 8.
+
+\subsection{Manifestation Judgment}
+\begin{definition}[Manifestation]
+\[
+\operatorname{Manifest}(A,C)\iff A\in\Sigma_C\ \land\ r(A,C)\ge\theta_C.
+\]
+\end{definition}
+
+Manifestation is superimposed on pure projected semantic consequence. The threshold $\theta_C$ is a protocol parameter; it enters manifestation judgments only and does not modify pure projected syntax or semantics.
+
+\subsection{L2 Manifested Consequence}
+\begin{definition}[L2 manifested consequence, binary form]
+\[
+A\vdash_C B \iff A\vdash_C^{\pi} B\ \land\ \big(\operatorname{Manifest}(A,C)\Rightarrow\operatorname{Manifest}(B,C)\big).
+\]
+\end{definition}
+
+For multiple premises:
+\[
+\Gamma\vdash_C A \iff \Gamma\vdash_C^{\pi} A\ \land\ \big((\forall B\in\Gamma)\ \operatorname{Manifest}(B,C)\Rightarrow\operatorname{Manifest}(A,C)\big).
+\]
+All binary uses of $A\vdash_C B$ in the metatheory refer to this definition.
+
+\section{Response Semantics and the $\Phi$-Family}
+Response semantics is given by:
+\[
+r(A,C)=\Phi\big(p_C(A),[\underline p_C(A),\overline p_C(A)],m_C(A),\mathrm{cost}_C(A)\big).
+\]
+$\Phi$ is a family of framework parameters. The manifestation condition remains:
+\[
+\operatorname{Manifest}(A,C)\iff A\in\Sigma_C\land r(A,C)\ge\theta_C.
+\]
+$\Theta_0$ serves as a limit and regularizing term outside testable semantics.
+
+\section{Probabilistic Compatibility Module}
+The probabilistic module is pluggable and not a consequence of A1–A5. It supplies one concrete realization for response strength $r(A,C)$; without it, $r(A,C)$ may be supplied by other evidence measures, and the formal structure of Chaos Logic remains unchanged.
+
+Probabilistic ingredients include: prior $p_0(A)$ with source marking; conditional probability $p_C(A\mid E)$ with constraint marking; frequency $f_n(A)$ with sample marking; interval probability $[\underline p_C(A),\overline p_C(A)]$; evidence quality $m_C(\cdot)$, where $m_C(\emptyset)$ may be positive.
+
+Convention for conflict handling:
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+Conflict type & Form & Treatment \\
+\midrule
+Prior conflict & $p_0^{(1)}(A)\neq p_0^{(2)}(A)$ & Keep both priors; output interval / multiple hypotheses \\
+Conditional conflict & $p_{C_1}(A\mid E)\neq p_{C_2}(A\mid E)$ & Keep both with $C$-labels; merge by L3 protocol \\
+Frequency–prior conflict & $f_n(A)\notin[\underline p_0,\overline p_0]$ & Emit conflict marker; trigger sequential update \\
+Paraconsistent probability & $p_C(A)+p_C(\neg A)\neq 1$ & Permitted; record deviation $\Delta=1-(p_C(A)+p_C(\neg A))$ \\
+Conflict mass & $m_C(\emptyset)>0$ & Retain conflict mass \\
+\bottomrule
+\end{tabularx}
+\caption{Probabilistic conflict types and handling}
+\end{table}
+
+Conditional probability is standard:
+\[
+p_C(A\mid E)=\frac{p_C(A\land E)}{p_C(E)},\quad p_C(E)>0.
+\]
+If $p_C(E)=0$, return “constraint pending” and mark $\langle E,\mathrm{zero\ condition}\rangle$.
+
+\section{Metatheory}
+\subsection*{Metalogical Declaration}
+All metatheorems are proved at the meta-level, which resides in the L4 descriptive layer. The metalogic employs layered semantics, structural induction, set theory, and convergence analysis; it does not assume consistency of the object layer L2. L4 selectively accommodates object-level contradictions while preserving normal descriptive syntax; this stability is required by the layered design. Proposition 1 and Proposition 8’s finite completeness are conditional on consistent, complete, classical preconditions, which are coverage conditions, not commitments of L4. The classicality of the metalogic and the chaotic character of the object logic are separated and do not infect each other; if L4 itself were allowed to be engulfed by explosion, the descriptive layer would become unsayable.
+
+Eight metatheoretic propositions are given below.
+
+\subsection{Proposition 1: Consistency Reduction Check (Correctness Validation)}
+\begin{definition}[Consistent, complete, classical]
+$C$ is consistent: there is no $A$ such that $T\in\pi_C(I)(A)$ and $T\in\pi_C(I)(\neg A)$.\\
+$C$ is complete: for every $A$, $\pi_C(I)(A)\cap\{T,F\}\neq\emptyset$ (no pure $U$ projection).\\
+$C$ is classical: $\pi_C$ is functional and every $A$ takes a value in $\{T,F\}$; additionally, $\operatorname{Manifest}(A,C)$ iff $A$ is true in every $C$-model.
+\end{definition}
+
+\begin{proposition}
+Suppose $C$ is consistent, complete, and classical. Then for all formulas $A,B$:
+\[
+A\vdash_C B \iff A\vdash_{\mathrm{CL}} B.
+\]
+\end{proposition}
+
+This is a sufficient condition for reduction to classical logic, a correctness check for the framework. In general, $C$ may be inconsistent, partial, or non-classical; the proposition only states that the framework recovers classical logic on this subclass, not that Chaos Logic is useful only there.
+
+\begin{proof}
+Three steps.
+
+First: under classical conditions, the L2 three-valued rules reduce to classical two-valued rules. Since $C$ is complete, $\pi_C(A)\in\{T,F\}$. Conjunction as minimum and disjunction as maximum reproduce classical truth tables; negation swaps $T$ and $F$ classically.
+
+Second: no conflict markers are triggered. Consistency forbids simultaneous $T,F$ for a formula and its negation, so the conflict rule never fires.
+
+Third: manifestation coincides with classical truth. Under classicality, $\operatorname{Manifest}(A,C)$ holds exactly when $A$ is true in every $C$-model. Pure projected semantics matches classical consequence, and manifestation aligns with truth. Therefore $A\vdash_C B$ iff $A$ classically entails $B$.
+\end{proof}
+
+\subsection{Proposition 2: Monotonicity and Nonmonotonicity of Retraction}
+\begin{proposition}
+Let $C\subseteq C'$ (constraint expansion). Then:
+\begin{enumerate}[leftmargin=*]
+\item (Inclusion monotonicity) $\Sigma_{C'}\subseteq\Sigma_C$;
+\item (Nonmonotonic retraction) there exist $C,C'$ and a formula $A$ such that $\operatorname{Manifest}(A,C)$ and $A$ is retracted under $C'$;
+\item (Auditable retraction) every retraction event carries its source, constraint version, and failure condition.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) This is the defining antitone property of the constraint filtering map $\phi_C$.
+
+(2) Construct a counterexample. Choose $C$ such that $H_1\in\Sigma_C$ and $r(H_1,C)\ge\theta_C$, so $\operatorname{Manifest}(H_1,C)$. Choose $C'$ by adding evidence conflicting with $H_1$, so that either $r(H_1,C')<\theta_{C'}$ or $H_1\notin\Sigma_{C'}$. Then $\operatorname{Manifest}(H_1,C')$ fails and the retraction meta-rule fires, giving nonmonotonic change.
+
+(3) The retraction meta-rule takes $\operatorname{Manifest}(A,C)$, $C\subseteq C'$, and $A\notin\Sigma_{C'}$ as premises. The output event carries the source constraint $C$, updated constraint $C'$, and failure condition $A\notin\Sigma_{C'}$. Hence retraction is auditable.
+\end{proof}
+
+\subsection{Proposition 3: Operability Preservation Theorem}
+\begin{definition}[Operability criterion]
+The system is operable within L2/L4 iff:
+\begin{enumerate}[leftmargin=*]
+\item There exists at least one $A$ such that $\pi_C(I)(A)\neq U$ for some $I\in\Sigma_C$;
+\item There exists at least one $B$ such that $\pi_C(I)(B)=U$ for some $I\in\Sigma_C$;
+\item Distinguishable retraction events exist;
+\item L4 distinguishes axioms, derived consequences, and protocol parameters.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}
+Let $\mathcal{C}=(C_0,C_1,\dots)$ be a constraint update sequence. If for each $n$:
+\begin{enumerate}[leftmargin=*]
+\item $C_n$ is statable, auditable, and equipped with retraction conditions;
+\item $\Sigma_{C_n}\neq\emptyset$;
+\item $\pi_{C_n}$ takes at least one $T$ or $F$ and at least one $U$;
+\item Distinguishable retraction events exist;
+\item L4 distinguishes axioms, derived consequences, and protocol parameters;
+\end{enumerate}
+then the system remains operable along $\mathcal{C}$. Conversely, if any of these conditions fails at some $n$, operability is lost.
+\end{proposition}
+
+\begin{proof}
+Forward direction: the conditions match the operability criteria one by one. Condition (3) matches criteria 1 and 2; (4) matches criterion 3; (5) matches criterion 4; (1) and (2) guarantee legitimate constraints and nonempty feasible domains.
+
+Converse: three counterexamples suffice. If all projections are $U$, criterion 1 fails; if $\Sigma_C=\emptyset$, the feasible domain collapses; if L4 cannot distinguish protocol parameters from axioms, auditability fails. Thus operability is lost when a condition fails.
+\end{proof}
+
+\subsection{Proposition 4: Transient Convergence Theorem}
+\begin{proposition}
+Let the constraint update sequence $C_n$ satisfy:
+\begin{enumerate}[leftmargin=*]
+\item (Increasing evidence) $E_n\subseteq E_{n+1}$ and $E_\infty=\bigcup_n E_n$;
+\item (Set convergence of constraints) $\Sigma_{C_n}\to\Sigma_\infty$ in the sense of set convergence;
+\item (Continuity of $\Phi$) $\Phi$ is continuous with respect to the evidence set.
+\end{enumerate}
+Then the response strength sequence $\{r(A,C_n)\}$ converges to $r(A,C_\infty)$, falling into three classes:
+\begin{enumerate}[leftmargin=*]
+\item Stable convergence: the limit has positive distance from $\theta_{C_\infty}$;
+\item Critical convergence: the limit equals $\theta_{C_\infty}$;
+\item Non-convergence: $\Phi$ is discontinuous or the constraints do not converge set-theoretically.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Convergence: by increasing evidence, $E_n\to E_\infty$. By continuity of $\Phi$,
+\[
+r(A,C_n)=\Phi(A,E_n)\to\Phi(A,E_\infty)=r(A,C_\infty).
+\]
+Thus $\{r(A,C_n)\}$ converges.
+
+Classification: write $r_\infty=r(A,C_\infty)$.
+
+Case 1: $|r_\infty-\theta_{C_\infty}|>0$. By convergence, eventually $r(A,C_n)$ stays on the same side of the threshold, so manifestation stabilizes.
+
+Case 2: $r_\infty=\theta_{C_\infty}$. The sequence hovers near the threshold, giving critical manifestation behavior.
+
+Case 3: If $\Phi$ is discontinuous or the constraints do not converge set-theoretically, the sequence may fail to converge.
+
+These three cases are exhaustive. The L3 engineering notions of $\mathrm{d}\rho/\mathrm{d}t$ and red-region classification are interface descriptions and not part of the formal semantic content of this proposition.
+\end{proof}
+
+\subsection{Proposition 5: Explosion Containment with Normal Operation}
+\begin{proposition}
+For any formula $Q$, if $Q$ is generated by L1 explosion and enters L2, then L2 selectively accommodates it and continues normal operation. Formally:
+\[
+\vdash_{\mathrm{L1}} Q\ \Longrightarrow\
+\Big(
+\operatorname{Marked}_{\mathrm{L2}}(Q)\ \land\
+\neg\,\forall B\ (\vdash_C B)\ \land\
+\operatorname{Normal}_{\mathrm{L2}}
+\Big),
+\]
+where $\operatorname{Marked}_{\mathrm{L2}}(Q)$ means $Q$ enters L2 with an explosion or conflict marker;
+$\operatorname{Normal}_{\mathrm{L2}}$ means projection semantics, manifestation judgments, and retraction rules remain applicable.
+\end{proposition}
+
+\begin{proof}
+First: L1 exploded conclusions enter L2 with markers. The L1 explosion rule outputs $\langle \epsilon,\mathrm{L1},\rho\rangle$. After projection conversion, the formula retains source, layer, and radius markers; if the projection contains both $T$ and $F$, the conflict marker $\langle A,\mathrm{conflict}\rangle$ is attached.
+
+Second: L2 does not inherit the full explosive power of L1. If $Q$ projects to $U$, it is not manifested; if it projects to $T$ or $F$, only the relevant local judgment is obtained, not arbitrary $B$. Therefore $\neg\forall B\,(\vdash_C B)$.
+
+Third: L2 operates normally. Projection semantics applies to marked formulas; manifestation remains $A\in\Sigma_C\land r(A,C)\ge\theta_C$; retraction fires when $C\subseteq C'$ and $A\notin\Sigma_{C'}$. The three-valued rules, manifestation rules, and retraction meta-rule do not fail merely because $Q$ originated from L1 explosion.
+
+Combined, the implication holds.
+\end{proof}
+
+\begin{remark}[Selective containment]
+Proposition 5 states selective containment: L2 admits L1 exploded conclusions and continues normal operation inside the explosion domain. Containment is realized by marking; selection is realized by projection and conflict handling; normality means projection, manifestation, and retraction proceed unchanged. Strong isolation excludes contradictions from L2; this framework adopts selective containment instead.
+\end{remark}
+
+\subsection{Proposition 6: Conservativity of Conflict Markers}
+\begin{proposition}
+Let $C'$ be obtained from $C$ by adding conflict markers. Then for all non-conflict formulas $A$:
+\[
+\operatorname{Manifest}(A,C)\iff\operatorname{Manifest}(A,C').
+\]
+\end{proposition}
+
+\begin{proof}
+First: conflict markers lie outside the three-valued range and are generated only when $T,F$ both appear in the projection of the triggering formula. They do not modify projections of other formulas.
+
+Second: conflict markers do not propagate. The L2 consequence rules keep conflict markers local to the triggering formula, so for non-conflict $A$, $\pi_{C'}(I)(A)=\pi_C(I)(A)$.
+
+Third: manifestation depends on the constraint and response strength. For non-conflict $A$, the projection, membership in $\Sigma_C$, and response strength are unchanged, so the manifestation judgment is preserved.
+\end{proof}
+
+\subsection{Proposition 7: Probabilistic Bridge Compatibility (Extra Compatibility Assumption)}
+This proposition depends on an extra compatibility assumption H7, which is not a consequence of A1–A5. It is a requirement for interfacing the probabilistic module with response semantics, stated separately to avoid forcing $\Phi$ to be probabilistic.
+
+\begin{definition}[Assumption H7]
+There exists an instance of $\Phi$ such that for consistent probabilities satisfying classical probability axioms, $\Phi(p_C,\cdot,\cdot,\cdot)=p_C$.
+\end{definition}
+
+\begin{proposition}
+Under assumption H7, suppose $p_C$ satisfies classical probability axioms and $\Phi$ is strictly increasing in its first argument. Then:
+\[
+p_C(A)\ge p_C(B)\iff r(A,C)\ge r(B,C).
+\]
+\end{proposition}
+
+\begin{proof}
+By H7, $r(A,C)=p_C(A)$ in the compatible instance. If $\Phi$ is strictly increasing in the first argument, the ordering is preserved: $p_C(A)\ge p_C(B)$ iff $r(A,C)\ge r(B,C)$. In consistent cases this ordering is compatible with classical probability, and by Proposition 1 it aligns with classical logic when the classical conditions are met. The proposition holds only under H7; without H7 it may fail.
+\end{proof}
+
+\subsection{Proposition 8: Soundness and Finite Completeness}
+\begin{definition}[Stably manifested]
+Given constraint $C$ and response strength $r(A,C)$, $A$ is stably manifested under $C$ if there exists $\delta>0$ such that
+\[
+|r(A,C)-\theta_C|\ge \delta
+\]
+and the manifestation status of $A$ is stable.
+\end{definition}
+
+\begin{proposition}
+Let $\mathcal{L}$ be a finite propositional language and $\mathcal{M}_C$ the class of $C$-models. For every finite $\Gamma$ and every $A\in\mathcal{L}$:
+\begin{enumerate}[leftmargin=*]
+\item (Soundness) If $\Gamma\vdash_C A$, then $\Gamma\models_C^\pi A$;
+\item (Finite completeness) If $C$ is classical, all $I\in\Sigma_C$ induce the same atomic valuation, $\Gamma\models_C^\pi A$, and $A$ is stably manifested under $C$, then $\Gamma\vdash_C A$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Soundness proceeds by induction on the height of L2 derivations.
+
+Base case: reflexivity. If $A\in\Gamma$, every model satisfying $\Gamma$ satisfies $A$, so $\Gamma\models_C^\pi A$.
+
+Inductive step: check each L2 rule.
+\begin{itemize}[leftmargin=*]
+\item Atomic projection axioms: if all $I\in\Sigma_C$ give $v_I(p)=T$, then $\vdash_C^\pi p$ and every $C$-model satisfies $p$. Similarly for $\neg p$.
+\item Conjunction, disjunction, negation rules: sound for strong Kleene semantics.
+\item Manifestation rule: matches the definition of $\operatorname{Manifest}(A,C)$.
+\item Manifestation preservation: transmits manifestation status along valid projected consequence.
+\item Conflict marker rule: sound by the definition of relational projection; conflict markers are meta-level and do not affect satisfaction of non-conflict formulas.
+\end{itemize}
+
+The retraction meta-rule belongs to L4 and is not part of the induction for L2 object-level soundness. Therefore every derivable judgment is semantically valid.
+
+Finite completeness: assume $C$ is classical, all $I\in\Sigma_C$ induce the same atomic valuation $v_0$, $\Gamma\models_C^\pi A$, and $A$ is stably manifested.
+
+First: classicality reduces the three-valued strong Kleene connectives to classical Boolean connectives, which are functionally complete over $\{T,F\}$.
+
+Second: structural induction on formulas. Because all $I\in\Sigma_C$ agree on atomic values, $\Gamma\models_C^\pi A$ means: if all formulas in $\Gamma$ are true under $v_0$, then $A$ is true under $v_0$. We prove by induction that if $v_0(A)=T$ then $\vdash_C^\pi A$, and if $v_0(A)=F$ then $\vdash_C^\pi \neg A$.
+\begin{itemize}[leftmargin=*]
+\item Atomic case: $v_0(p)=T$ gives the atomic projection axiom $\vdash_C^\pi p$; $v_0(p)=F$ gives $\vdash_C^\pi \neg p$.
+\item $A=\neg B$: $v_0(\neg B)=T$ iff $v_0(B)=F$, so by induction $\vdash_C^\pi \neg B$.
+\item $A=B\land C$: $v_0(B\land C)=T$ iff both conjuncts are true; conjunction introduction yields $\vdash_C^\pi B\land C$. If false, the De Morgan negation rule applies.
+\item $A=B\lor C$: $v_0(B\lor C)=T$ iff at least one disjunct is true; disjunction introduction applies. If false, both disjuncts are false and the negation rule applies.
+\end{itemize}
+
+If $v_0(A)=T$, we obtain $\vdash_C^\pi A$.
+
+Third: stable manifestation guarantees the manifestation rule is applicable. If $\operatorname{Manifest}(A,C)$ holds, then $\vdash_C \operatorname{Manifest}(A,C)$ and together with $\vdash_C^\pi A$ we obtain $\vdash_C A$. If manifestation fails, the consequent of the completeness statement is not triggered, as the premise fails.
+\end{proof}
+
+\begin{remark}[Scope of completeness]
+The finite completeness result is limited to the simultaneous satisfaction of classicality, uniform atomic valuation, and stable manifestation. It does not cover general three-valued cases with $U$. In non-classical constraints, strong Kleene connectives are not functionally complete over the three-valued space, and manifestation may be critical. Completeness for the general three-valued case is listed as an open problem. The result is intended as a correctness check for the classical subclass, not a claim of completeness for the full L2 three-valued logic.
+\end{remark}
+
+\section{Open Problems}
+The following questions lie outside the scope of this paper and are proposed for future work:
+\begin{enumerate}[leftmargin=*]
+\item Completeness of $\vdash_C^\pi$ versus $\models_C^\pi$ for the general three-valued case with $U$; strong Kleene connectives are not functionally complete over three values, so additional connectives or infinitary rules may be needed.
+\item A canonical characterization of the $\Phi$-family: forms satisfying H7, monotonicity, and order-preservation.
+\item Multi-agent extensions: protocol semantics and conflict merging when multiple Chaos Logic systems coexist.
+\item Theory of parameter tuning for protocol parameters: how $\theta_C$ and L3 parameters affect convergence, manifestation stability, and retraction frequency.
+\item Nonmonotonic retraction compared systematically with nonmonotonic reasoning, AGM contraction, and defeasible reasoning.
+\end{enumerate}
+
+\section{Related Work}
+Paraconsistent logics (Priest, Belnap) permit local contradictions while preserving local consequence. Adaptive logics (Batens) adjust consequence locally when conflicts appear. AGM belief revision (Alchourrón, Gärdenfors, Makinson) handles constraint update and theory contraction. Evidence theory (Shafer) treats conflict mass. Imprecise probability (Walley) treats interval-valued probability. Possibility theory (Dubois, Prade) treats fuzzy membership. Defeasible reasoning (Pollock) treats nonmonotonic consequence.
+
+Chaos Logic shares directions with these: paraconsistent consequence, constraint update, conflict mass, interval semantics, nonmonotonic inference. Its distinguishing feature is to place the explosion domain explicitly in L1, project it into the L2 three-valued operational domain via $\pi_C$, place retraction and auditing in a closed L4 layer, and adopt selective containment rather than strong isolation at L2.
+
+\section{Conclusion}
+The formal system of Chaos Logic uses L1 as the explosion-generating layer, L2 as the object layer with proof system, projection semantics, and manifestation judgments, and L3/L4 as protocol and audit layers. Eight metatheoretic results are proved: consistency reduction (a sufficient-condition correctness check), monotonicity and nonmonotonicity of retraction, preservation of operability, transient convergence, explosion containment with normal operation, conservativity of conflict markers, probabilistic bridge compatibility (under H7), soundness, and finite completeness (restricted to classical, uniformly atomically valued, stably manifested cases). The probabilistic module is pluggable; $\theta_C$ and $\tau$ belong to L2 and L3 respectively and are distinct. Completeness for general three-valued cases, the canonical $\Phi$-family, multi-agent extensions, and parameter tuning theory are listed as open problems.
+
+\begin{thebibliography}{99}
+
+\bibitem{priest} Priest, G. \textit{In Contradiction: A Study of the Transconsistent}. Dordrecht: Martinus Nijhoff, 1987.
+
+\bibitem{belnap} Belnap, N. D. ``A Useful Four-Valued Logic.'' In \textit{Modern Uses of Multiple-Valued Logic}, edited by J. M. Dunn and G. Epstein, 5--37. Dordrecht: Reidel, 1977.
+
+\bibitem{shafer} Shafer, G. \textit{A Mathematical Theory of Evidence}. Princeton: Princeton University Press, 1976.
+
+\bibitem{walley} Walley, P. \textit{Statistical Reasoning with Imprecise Probabilities}. London: Chapman and Hall, 1991.
+
+\bibitem{dubois} Dubois, D., Prade, H. \textit{Possibility Theory: An Approach to Computerized Processing of Uncertainty}. New York: Plenum Press, 1988.
+
+\bibitem{agm} Alchourrón, C. E., Gärdenfors, P., Makinson, D. ``On the Logic of Theory Change: Partial Meet Contraction and Revision Functions.'' \textit{Journal of Symbolic Logic} 50, no. 2 (1985): 510--530.
+
+\bibitem{batens} Batens, D. ``A Universal Logic Approach to Adaptive Logics.'' \textit{Logique et Analyse} 50, no. 197 (2007): 31--60.
+
+\bibitem{pollock} Pollock, J. L. ``Defeasible Reasoning.'' \textit{Cognitive Science} 11, no. 4 (1987): 481--518.
+
+\end{thebibliography}
+
+\end{document}

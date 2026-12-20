@@ -1,0 +1,136 @@
+\documentclass[UTF8,11pt]{ctexart}
+
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\parindent}{2em}
+
+\title{混沌逻辑的形式系统：分层后承、投影语义与元定理}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本文给出混沌逻辑的一个分层形式系统。系统包含爆炸生成层 L1、三值操作层 L2、协议层 L3、审计层 L4。文章定义 L1 爆炸演算、L2 次协调后承、投影算子类 \(\pi_C\)、响应语义 \(r(A,C)\) 与概率冲突模块，并提出若干元定理：一致约束下的经典归约、撤回单调性、可操作性保持、非平凡性判据与收敛稳定性。本文的目标是给出一个可证明、可实例化、可扩展的形式骨架。
+\end{abstract}
+
+\noindent\textbf{关键词：}分层后承；爆炸演算；三值逻辑；投影语义；响应强度；元定理
+
+\section{语言与分层}
+
+定义 L0--L4 语言：
+
+\begin{itemize}[leftmargin=*]
+\item \(L_1\)：含 \(\neg,\land,\lor,\to\)、奇点标记 \(e\)、爆炸标记 \(\langle e,\ell,\rho\rangle\)；
+\item \(L_2\)：含投影算子 \(\pi_C\)、三值 \(\{T,F,U\}\)、冲突元标记；
+\item \(L_3\)：含协议参数 \(\tau,w_\tau,\eta,\delta_{\text{abort}},d\rho/dt\)；
+\item \(L_4\)：含审计标记、撤回条件、参数版本号。
+\end{itemize}
+
+\section{L1 爆炸演算}
+
+L1 公理 schema：
+\[
+P\land\neg P\Leftrightarrow\top.
+\]
+L1 规则：
+\[
+\frac{\langle P\land\neg P\rangle_e\quad \ell=L1}{Q\ \langle e,L1,\rho\rangle}.
+\]
+定义 L1 后承 \(\vdash_\Theta\)：\(\Gamma\vdash_\Theta Q\) 当且仅当 \(\Gamma\) 含矛盾对或 \(Q\in\Gamma\)，推出带爆炸标记。L1 语义作为生成语义，标记爆炸半径。
+
+\section{投影算子类}
+
+定义投影算子类
+\[
+\pi_C:\Theta\to\{T,F,U\}.
+\]
+函数型投影采用协议选择规则；关系型投影允许同一公式在 \(C\) 下投影到多个值，并带冲突标记。投影合法性条件：可陈述、可审计、带撤回条件、可行域具备元素。
+
+\section{L2 次协调后承}
+
+L2 采用三值 Kleene/Belnap 语义，合取取极小、析取取极大、补运算互换 \(T/F\)、\(U\) 保持待定。冲突标记作为元标记，位于三值值域之外。
+
+定义 L2 后承 \(\vdash_C\)：局部矛盾保持冲突标记，后承限定在相关公式集。
+
+\section{响应语义与 \(\Phi\) 族}
+
+响应语义：
+\[
+r(A,C)=\Phi\big(p_C(A),[\underline p_C(A),\overline p_C(A)],m_C(A),\text{代价}_C(A)\big).
+\]
+\(\Phi\) 作为框架参数族；选定 \(\Phi\)、阈值 \(\theta_C\)、极小性判据后得到实例。定义显化：
+\[
+\text{显化}(A,C)\iff A\in\Sigma_C\land r(A,C)\ge\theta_C.
+\]
+
+\section{概率模块}
+
+概率模块包含先验、条件概率、频率、区间概率、证据质量。条件化：
+\[
+p_C(A\mid E)=\frac{p_C(A\land E)}{p_C(E)},\quad p_C(E)>0.
+\]
+零条件返回待补约束标记。冲突处理保留多源质量与区间语义。
+
+\section{元定理清单与证明策略}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+定理 & 内容 & 证明策略 \\
+\midrule
+定理 1 & 一致约束经典归约 & 在 \(C\) 一致、\(\pi_C\) 经典化、\(\Phi\) 经典化时，L2 后承在 \(C\) 上退化为经典后承 \\
+定理 2 & 撤回单调性 & 约束收缩时，\(\Sigma_C\) 扩张，显化结论集合按撤回规则更新 \\
+定理 3 & 可操作性保持 & 存在满足四条可操作性判据的约束集合 \(C\) \\
+定理 4 & 非平凡性 & L2 存在 \(A\) 使 \(\pi_C(A)\neq U\)，存在 \(B\) 使 \(\pi_C(B)=U\) \\
+定理 5 & 收敛稳定性 & 在阈值与联锁参数满足条件时，\(\Sigma_C\) 的暂态收敛具备稳定性 \\
+\bottomrule
+\end{tabularx}
+\caption{元定理清单与证明策略}
+\end{table}
+
+\section{协议参数实例化}
+
+阈值、联锁、区域判定、归零超时、紧急终止条件全部标为实例参数；框架本身给出参数空间与合法性条件。
+
+\section{相关工作}
+
+次协调逻辑、四值逻辑、自适应逻辑、AGM 信念修正、证据理论、区间概率、动态约束推理。
+
+\section{结论}
+
+混沌逻辑形式系统以 L1 爆炸演算为生成层，以 L2 三值后承与响应语义为对象层，以 L3/L4 为协议与审计层，形成可证明、可实例化的形式骨架。
+
+\begin{thebibliography}{99}
+
+\bibitem{priest} Priest, G. \textit{In Contradiction: A Study of the Transconsistent}. Martinus Nijhoff, 1987.
+
+\bibitem{belnap} Belnap, N. D. “A Useful Four-Valued Logic.” In \textit{Modern Uses of Multiple-Valued Logic}, 1977.
+
+\bibitem{shafer} Shafer, G. \textit{A Mathematical Theory of Evidence}. Princeton University Press, 1976.
+
+\bibitem{walley} Walley, P. \textit{Statistical Reasoning with Imprecise Probabilities}. Chapman and Hall, 1991.
+
+\bibitem{dubois} Dubois, D., Prade, H. \textit{Possibility Theory}. Plenum Press, 1988.
+
+\bibitem{agm} Alchourrón, C. E., Gärdenfors, P., Makinson, D. “On the Logic of Theory Change.” \textit{Journal of Symbolic Logic}, 1985.
+
+\bibitem{batens} Batens, D. “A Universal Logic Approach to Adaptive Logics.” \textit{Logique et Analyse}, 2007.
+
+\bibitem{pollock} Pollock, J. L. \textit{Defeasible Reasoning}. Cognitive Science, 1987.
+
+\end{thebibliography}
+
+\end{document}
