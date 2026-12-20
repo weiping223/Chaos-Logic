@@ -36,3 +36,7 @@
 ```bash
 xelatex chaos-logic.tex
 xelatex chaos-logic.tex
+## License
+
+- LaTeX source code and build files: MIT License (see `LICENSE`).
+- Paper text, figures, and PDF: Creative Commons Attribution 4.0 International (CC BY 4.0) (see `LICENSE-CC-BY-4.0.txt`).
